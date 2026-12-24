@@ -13,148 +13,218 @@
 <meta name="twitter:title" content="Brizzle Creative — Ibrahim Idris">
 <meta name="twitter:description" content="AI UGC &amp; product ads that stop the scroll.">
 <meta name="twitter:image" content="https://brizzlecreative.pages.dev/photo.jpg">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%230a0908'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle' fill='%23c9a24b' font-family='Georgia,serif'%3EB%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23c9a24b'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle' fill='%230a0a08' font-family='Georgia,serif'%3EB%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0a0908;--panel:#141210;--panel2:#1b1815;--gold:#c9a24b;--gold2:#e8c97a;--cream:#f5ead6;--muted:#b8ab94;--line:#2a251e;--serif:'Playfair Display',Georgia,'Times New Roman',serif;--sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+:root{--bg:#0a0a08;--panel:#17150f;--panel2:#1e1b12;--gold:#c9a24b;--gold2:#e8c97a;--cream:#f2ede3;--muted:#a79e8d;--line:#2e2a1e;--serif:'Playfair Display',Georgia,'Times New Roman',serif;--sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--cream);font-family:var(--sans);line-height:1.6;overflow-x:hidden}
 img,video{max-width:100%}
 a{color:inherit}
-.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
-header{position:sticky;top:0;z-index:50;background:rgba(10,9,8,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0}
-.logo{font-family:var(--serif);font-size:1.35rem;font-weight:700;letter-spacing:.02em;text-decoration:none}
-.logo span{color:var(--gold)}
-.navlinks{display:flex;gap:22px;font-size:.92rem}
-.navlinks a{text-decoration:none;color:var(--muted)}
-.navlinks a:hover{color:var(--gold2)}
-.btn{display:inline-block;background:var(--gold);color:#171310;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:999px;font-size:.95rem;border:1px solid var(--gold);transition:.2s}
+.wrap{max-width:1220px;margin:0 auto;padding:0 28px}
+.kicker{color:var(--gold);text-transform:uppercase;letter-spacing:.28em;font-size:.72rem;font-weight:700}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(2rem,4.2vw,3.1rem);line-height:1.12;margin:12px 0 14px;color:var(--cream)}
+.sub{color:var(--muted);max-width:44rem}
+.btn{display:inline-block;background:var(--gold);color:#141108;font-weight:700;text-decoration:none;padding:14px 26px;font-size:.92rem;border:1px solid var(--gold);transition:.2s;text-align:center;cursor:pointer;font-family:var(--sans)}
 .btn:hover{background:var(--gold2)}
-.btn.ghost{background:transparent;color:var(--cream);border-color:var(--line)}
-.btn.ghost:hover{border-color:var(--gold);color:var(--gold2)}
-.nav .btn{padding:9px 18px}
-.hero{padding:64px 0 48px;background:radial-gradient(900px 480px at 85% -10%,rgba(201,162,75,.16),transparent 60%),radial-gradient(700px 420px at -10% 20%,rgba(201,162,75,.08),transparent 60%)}
-.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
-.badge{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.82rem;color:var(--gold2);background:rgba(201,162,75,.07)}
+.btn.dark{background:var(--panel);color:var(--cream);border-color:var(--line)}
+.btn.dark:hover{border-color:var(--gold);color:var(--gold2)}
+/* Top bar */
+header{position:sticky;top:0;z-index:50;background:rgba(10,10,8,.95);border-bottom:1px solid var(--gold)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:14px 0}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;flex-shrink:0}
+.logo .tile{width:44px;height:44px;background:var(--gold);color:#141108;font-family:var(--serif);font-weight:700;font-size:1.5rem;display:flex;align-items:center;justify-content:center}
+.logo .lt{line-height:1.25}
+.logo .lt b{display:block;letter-spacing:.22em;font-size:.86rem;color:var(--cream)}
+.logo .lt span{display:block;letter-spacing:.3em;font-size:.66rem;color:var(--gold);font-weight:700}
+.navlinks{display:flex;gap:28px;font-size:.78rem;font-weight:600;letter-spacing:.18em}
+.navlinks a{text-decoration:none;color:var(--muted);text-transform:uppercase}
+.navlinks a:hover{color:var(--gold2)}
+.nav .btn{padding:12px 20px;letter-spacing:.14em;font-size:.78rem;text-transform:uppercase;flex-shrink:0}
+/* Hero */
+.hero{padding:64px 0 54px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.72fr);gap:64px;align-items:center}
+.badge{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:999px;padding:7px 16px;font-size:.72rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--cream)}
 .badge::before{content:'';width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.18)}
-h1{font-family:var(--serif);font-size:clamp(2.3rem,5.4vw,3.9rem);line-height:1.12;font-weight:700;margin:20px 0 16px}
-h1 em{color:var(--gold);font-style:italic}
-.hero p.lead{color:var(--muted);font-size:1.08rem;max-width:34rem}
-.hero .who{margin-top:14px;font-size:.95rem;color:var(--cream)}
-.hero .who b{color:var(--gold2)}
-.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
-.photo-frame{justify-self:center;width:min(360px,88vw)}
-.photo-frame figure{border:1px solid var(--gold);border-radius:18px;padding:10px;background:linear-gradient(160deg,rgba(201,162,75,.18),rgba(201,162,75,.03));box-shadow:0 24px 60px rgba(0,0,0,.55)}
-.photo-frame img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top center;border-radius:10px}
-.photo-frame figcaption{text-align:center;padding:12px 4px 4px;font-family:var(--serif);font-size:1.05rem}
-.photo-frame figcaption small{display:block;font-family:var(--sans);color:var(--muted);font-size:.8rem;margin-top:2px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:52px}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 16px;text-align:center}
-.stat b{display:block;font-family:var(--serif);font-size:1.7rem;color:var(--gold2);line-height:1.1}
-.stat span{font-size:.82rem;color:var(--muted)}
-section{padding:64px 0}
-.kicker{color:var(--gold);text-transform:uppercase;letter-spacing:.22em;font-size:.75rem;font-weight:700}
-h2{font-family:var(--serif);font-size:clamp(1.9rem,4vw,2.7rem);margin:10px 0 12px;line-height:1.15}
-.sub{color:var(--muted);max-width:42rem}
-.filters{display:flex;flex-wrap:wrap;gap:10px;margin:30px 0 26px}
-.filters button{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:9px 18px;font-family:var(--sans);font-size:.9rem;font-weight:600;cursor:pointer;transition:.2s}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(3.4rem,7.5vw,6.2rem);line-height:1.02;letter-spacing:.01em;margin:26px 0 20px;text-transform:uppercase}
+.role-line{font-family:var(--serif);color:var(--gold);font-size:clamp(1.05rem,2vw,1.35rem);line-height:1.45;max-width:36rem}
+.claim{font-weight:800;color:var(--cream);margin:22px 0 12px;font-size:1.02rem}
+.hero p.lead{color:var(--muted);font-size:1rem;max-width:36rem}
+.cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px}
+.hero .who{margin-top:22px;font-size:.85rem;color:var(--muted);letter-spacing:.04em}
+.photo-frame{position:relative;justify-self:end;width:min(330px,100%);margin-right:34px}
+.photo-frame::before{content:'';position:absolute;inset:0;transform:translate(18px,-18px);border:1px solid var(--gold);pointer-events:none}
+.photo-frame figure{position:relative}
+.photo-frame img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top center}
+.photo-frame .vcaption{position:absolute;top:50%;right:-38px;transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;letter-spacing:.42em;font-size:.68rem;font-weight:700;color:var(--gold);text-transform:uppercase;white-space:nowrap}
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:34px;margin-top:64px}
+.stat{border-top:1px solid var(--gold);padding-top:16px}
+.stat b{display:block;font-family:var(--serif);font-weight:600;font-size:1.9rem;color:var(--cream);line-height:1.15}
+.stat span{display:block;margin-top:6px;font-size:.7rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+section{padding:72px 0}
+.rule{border:none;border-top:1px solid var(--line)}
+/* Work intro */
+.work-sub{margin-top:44px}
+.work-sub h3{font-family:var(--serif);font-weight:600;font-size:clamp(1.7rem,3.4vw,2.4rem);line-height:1.15}
+.work-sub .note{color:var(--muted);margin-top:10px;max-width:42rem}
+.gold-rule{border:none;border-top:1px solid var(--gold);margin:26px 0 18px}
+.browse{letter-spacing:.26em;font-size:.72rem;font-weight:700;color:var(--gold);text-transform:uppercase}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin:30px 0 8px}
+.filters button{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:9px 18px;font-family:var(--sans);font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:.2s}
 .filters button:hover{color:var(--gold2);border-color:var(--gold)}
-.filters button.active{background:var(--gold);color:#171310;border-color:var(--gold)}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:border-color .2s,transform .2s}
-.card:hover{border-color:rgba(201,162,75,.55);transform:translateY(-3px)}
+.filters button.active{background:var(--gold);color:#141108;border-color:var(--gold)}
+/* Category sections + cards */
+.cat-section{padding:44px 0 8px;border-top:1px solid var(--line);margin-top:44px}
+.cat-section:first-child{border-top:none;margin-top:10px}
+.cat-section.hide{display:none}
+.cat-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:14px 26px;margin-bottom:28px}
+.cat-head h3{font-family:var(--serif);font-weight:600;font-size:clamp(1.6rem,3vw,2.2rem);line-height:1.15}
+.cat-head p{color:var(--muted);font-size:.94rem}
+.grid{display:grid;gap:26px 22px}
+.grid.cols3{grid-template-columns:repeat(3,1fr)}
+.grid.cols4{grid-template-columns:repeat(4,1fr)}
+.grid.cols1{grid-template-columns:minmax(0,340px);justify-content:center}
 .card.hide{display:none}
-.thumb{position:relative;aspect-ratio:9/16;background:#000;cursor:pointer}
+.thumb{position:relative;aspect-ratio:9/16;background:#000;cursor:pointer;overflow:hidden}
 .thumb video{width:100%;height:100%;object-fit:cover;display:block}
-.thumb .play{position:absolute;inset:auto 12px 12px auto;width:44px;height:44px;border-radius:50%;background:rgba(10,9,8,.65);border:1px solid rgba(232,201,122,.7);display:flex;align-items:center;justify-content:center;pointer-events:none}
-.thumb .play::after{content:'';border-left:13px solid var(--gold2);border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:3px}
-.thumb .sound{position:absolute;top:12px;left:12px;background:rgba(10,9,8,.65);color:var(--gold2);font-size:.72rem;font-weight:600;padding:4px 10px;border-radius:999px;pointer-events:none}
-.card-body{padding:16px 18px 18px}
-.card-body .cat{color:var(--gold);font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.16em}
-.card-body h3{font-family:var(--serif);font-size:1.18rem;margin:5px 0 5px;line-height:1.3}
-.card-body p{color:var(--muted);font-size:.9rem}
-.services{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}
-.svc{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px 22px}
+.thumb .tag{position:absolute;top:12px;left:12px;background:var(--gold);color:#141108;font-size:.62rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;padding:5px 10px;pointer-events:none}
+.thumb .ratio{position:absolute;top:12px;right:12px;color:var(--cream);font-size:.68rem;font-weight:700;letter-spacing:.14em;text-shadow:0 1px 6px rgba(0,0,0,.8);pointer-events:none}
+.thumb .sound{position:absolute;left:12px;bottom:12px;color:var(--cream);font-size:.62rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;text-shadow:0 1px 6px rgba(0,0,0,.85);pointer-events:none}
+.thumb .play{position:absolute;right:12px;bottom:12px;width:42px;height:42px;border-radius:50%;background:rgba(10,10,8,.6);border:1px solid rgba(232,201,122,.8);display:flex;align-items:center;justify-content:center;pointer-events:none}
+.thumb .play::after{content:'';border-left:12px solid var(--gold2);border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
+.card-body{padding:14px 2px 4px;border-bottom:1px solid var(--line);padding-bottom:16px}
+.card-body h4{font-family:var(--serif);font-weight:600;font-size:1.16rem;line-height:1.3}
+.card-body p{color:var(--muted);font-size:.88rem;margin-top:4px}
+/* Services */
+.services{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:38px}
+.svc{background:var(--panel);border-top:2px solid var(--gold);padding:28px 24px}
 .svc .num{font-family:var(--serif);color:var(--gold);font-size:1rem}
-.svc h3{font-family:var(--serif);font-size:1.3rem;margin:8px 0 8px}
+.svc h3{font-family:var(--serif);font-weight:600;font-size:1.32rem;margin:10px 0 8px}
 .svc p{color:var(--muted);font-size:.93rem}
-.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
-.tools span{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:8px 16px;font-size:.88rem;color:var(--cream)}
-.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:start}
-.about-grid p{color:var(--muted);margin-bottom:16px}
-.about-grid p b{color:var(--cream)}
-.process{list-style:none;margin-top:8px}
-.process li{display:flex;gap:16px;padding:15px 0;border-bottom:1px solid var(--line)}
-.process li:last-child{border-bottom:none}
-.process .n{font-family:var(--serif);color:var(--gold);font-size:1.1rem;min-width:2rem}
-.process b{display:block}
-.process span{color:var(--muted);font-size:.9rem}
-.contact{background:linear-gradient(160deg,rgba(201,162,75,.13),rgba(201,162,75,.02));border:1px solid rgba(201,162,75,.4);border-radius:22px;padding:44px 34px;text-align:center}
-.contact h2{margin-top:6px}
-.contact .sub{margin:0 auto}
-.contact-links{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:28px}
-.socials{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:22px;font-size:.92rem}
-.socials a{color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 16px;background:rgba(10,9,8,.45)}
-.socials a:hover{color:var(--gold2);border-color:var(--gold)}
-footer{border-top:1px solid var(--line);padding:28px 0 36px;color:var(--muted);font-size:.88rem}
-footer .wrap{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
-.lightbox{position:fixed;inset:0;z-index:100;background:rgba(5,4,3,.94);display:none;align-items:center;justify-content:center;padding:20px}
+/* Toolkit */
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.tools span{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:9px 17px;font-size:.88rem;color:var(--cream)}
+.tools span i{font-style:normal;color:var(--gold);font-size:.62rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;margin-right:8px;vertical-align:1px}
+/* About */
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start;margin-top:10px}
+.proof{list-style:none;margin-top:26px}
+.proof li{padding:16px 0 16px 30px;border-bottom:1px solid var(--line);position:relative;color:var(--muted);font-size:.96rem}
+.proof li:first-child{border-top:1px solid var(--line)}
+.proof li::before{content:'◆';position:absolute;left:2px;top:17px;color:var(--gold);font-size:.72rem}
+.proof b{color:var(--cream)}
+.about-copy p{color:var(--muted);margin-bottom:18px;font-size:1.02rem}
+.about-copy p:first-child{margin-top:64px}
+.about-copy .roles{color:var(--gold);font-family:var(--serif);font-size:1.08rem}
+/* Process */
+.process{display:grid;grid-template-columns:repeat(3,1fr);gap:36px 30px;margin-top:40px;list-style:none}
+.process li{border-top:1px solid var(--gold);padding-top:16px}
+.process .n{font-family:var(--serif);color:var(--gold);font-size:1.05rem}
+.process b{display:block;font-family:var(--serif);font-weight:600;font-size:1.3rem;margin:8px 0 6px}
+.process span{color:var(--muted);font-size:.93rem}
+/* Contact */
+.contact h2{font-size:clamp(2.4rem,5.6vw,4.4rem)}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;margin-top:48px;align-items:start}
+.contact-list{list-style:none}
+.contact-list li{display:grid;grid-template-columns:150px 1fr;gap:18px;padding:17px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.contact-list li:first-child{border-top:1px solid var(--line)}
+.contact-list .lab{font-size:.68rem;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.contact-list a{color:var(--cream);text-decoration:none;font-size:1rem;word-break:break-word}
+.contact-list a:hover{color:var(--gold2)}
+.contact-list .val{color:var(--cream)}
+.project-panel{background:var(--panel);border:1px solid var(--gold);padding:32px 30px}
+.project-panel h3{font-family:var(--serif);font-weight:600;font-size:1.7rem;margin-bottom:20px}
+.project-panel label{display:block;font-size:.68rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin:18px 0 8px}
+.project-panel input,.project-panel select,.project-panel textarea{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--cream);font-family:var(--sans);font-size:.96rem;padding:13px 14px;border-radius:0;outline:none}
+.project-panel input:focus,.project-panel select:focus,.project-panel textarea:focus{border-color:var(--gold)}
+.project-panel textarea{min-height:104px;resize:vertical}
+.project-panel .btn{width:100%;margin-top:24px;letter-spacing:.1em;text-transform:uppercase;font-size:.85rem}
+.project-panel .note{color:var(--muted);font-size:.82rem;margin-top:14px;text-align:center}
+footer{border-top:1px solid var(--gold);padding:30px 0 38px;color:var(--muted);font-size:.86rem;text-align:center}
+footer .flinks{margin-top:8px}
+footer a{color:var(--muted);text-decoration:none}
+footer a:hover{color:var(--gold2)}
+/* Lightbox */
+.lightbox{position:fixed;inset:0;z-index:100;background:rgba(5,5,4,.95);display:none;align-items:center;justify-content:center;padding:20px}
 .lightbox.open{display:flex}
 .lightbox figure{max-width:min(440px,94vw);width:100%}
-.lightbox video{width:100%;max-height:78vh;aspect-ratio:9/16;object-fit:contain;background:#000;border-radius:14px;border:1px solid var(--line)}
+.lightbox video{width:100%;max-height:78vh;aspect-ratio:9/16;object-fit:contain;background:#000;border:1px solid var(--line)}
 .lightbox figcaption{text-align:center;margin-top:14px;font-family:var(--serif);font-size:1.15rem}
 .lb-close{position:absolute;top:18px;right:18px;width:46px;height:46px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);color:var(--cream);font-size:1.3rem;cursor:pointer;line-height:1}
 .lb-close:hover{border-color:var(--gold);color:var(--gold2)}
-@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.services{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:1020px){
+ .navlinks{display:none}
+ .grid.cols4{grid-template-columns:repeat(3,1fr)}
+ .services{grid-template-columns:repeat(2,1fr)}
+}
 @media(max-width:680px){
  .wrap{padding:0 16px}
- .navlinks{display:none}
- .logo{font-size:1.15rem}
- .btn{padding:9px 16px;font-size:.88rem}
- .hero{padding:24px 0 28px}
- .hero-grid{grid-template-columns:minmax(0,1.25fr) minmax(112px,.75fr);gap:14px;align-items:start}
- .photo-frame{order:0;max-width:none;margin:0;width:100%}
- .photo-frame figcaption{font-size:.82rem;padding:7px 2px 2px}
- .photo-frame figcaption small{font-size:.66rem}
- .badge{font-size:.68rem;padding:5px 10px}
- h1{font-size:1.58rem;line-height:1.16;margin:12px 0 10px}
- .hero p.lead{font-size:.86rem;line-height:1.55}
- .hero .who{font-size:.76rem;margin-top:10px}
- .cta{gap:8px;margin-top:16px}
- .cta .btn{padding:8px 13px;font-size:.8rem}
- .stats{gap:10px;margin-top:30px}
- .stat{padding:14px 12px}
- .stat b{font-size:1.35rem}
- section{padding:40px 0}
- h2{font-size:1.75rem}
- .grid{grid-template-columns:repeat(3,1fr);gap:8px}
- .card{border-radius:10px}
- .card-body{padding:8px 8px 10px}
- .card-body .cat{font-size:.54rem;letter-spacing:.1em}
- .card-body h3{font-size:.78rem;margin:2px 0;line-height:1.25}
- .card-body p{display:none}
- .thumb .sound{top:6px;left:6px;font-size:.55rem;padding:2px 6px}
+ .nav{padding:11px 0;gap:12px}
+ .logo .tile{width:36px;height:36px;font-size:1.2rem}
+ .logo .lt b{font-size:.72rem}
+ .logo .lt span{font-size:.56rem}
+ .nav .btn{padding:10px 13px;font-size:.66rem}
+ .hero{padding:30px 0 34px}
+ .hero-grid{grid-template-columns:minmax(0,1.3fr) minmax(104px,.7fr);gap:18px;align-items:start}
+ .badge{font-size:.56rem;padding:5px 10px;letter-spacing:.14em}
+ h1{font-size:2.15rem;margin:16px 0 12px}
+ .role-line{font-size:.92rem}
+ .claim{font-size:.84rem;margin:14px 0 9px}
+ .hero p.lead{font-size:.84rem;line-height:1.55}
+ .cta{gap:9px;margin-top:18px}
+ .cta .btn{padding:10px 14px;font-size:.8rem}
+ .hero .who{font-size:.74rem;margin-top:14px}
+ .photo-frame{margin-right:22px;width:100%}
+ .photo-frame::before{transform:translate(10px,-10px)}
+ .photo-frame .vcaption{right:-24px;font-size:.54rem;letter-spacing:.34em}
+ .stats{grid-template-columns:repeat(2,1fr);gap:22px 18px;margin-top:38px}
+ .stat b{font-size:1.4rem}
+ section{padding:44px 0}
+ h2{font-size:1.85rem}
+ .work-sub{margin-top:30px}
  .filters{gap:8px}
- .filters button{padding:7px 13px;font-size:.82rem}
- .services{grid-template-columns:1fr;gap:12px;margin-top:24px}
- .svc{padding:18px}
- .about-grid{grid-template-columns:1fr;gap:24px}
- .contact{padding:30px 18px}
+ .filters button{padding:7px 13px;font-size:.68rem}
+ .cat-section{padding:30px 0 4px;margin-top:30px}
+ .cat-head{margin-bottom:18px;gap:6px 16px}
+ .cat-head h3{font-size:1.4rem}
+ .cat-head p{font-size:.82rem}
+ .grid{gap:16px 8px}
+ .grid.cols3,.grid.cols4{grid-template-columns:repeat(3,1fr)}
+ .grid.cols1{grid-template-columns:minmax(0,220px)}
+ .thumb .tag{top:6px;left:6px;font-size:.48rem;padding:3px 6px;letter-spacing:.1em}
+ .thumb .ratio{top:6px;right:6px;font-size:.54rem}
+ .thumb .sound{left:6px;bottom:7px;font-size:.48rem;letter-spacing:.16em}
+ .thumb .play{right:6px;bottom:6px;width:30px;height:30px}
+ .thumb .play::after{border-left-width:9px;border-top-width:5px;border-bottom-width:5px}
+ .card-body{padding:8px 1px 10px}
+ .card-body h4{font-size:.78rem;line-height:1.25}
+ .card-body p{display:none}
+ .services{grid-template-columns:1fr;gap:12px;margin-top:26px}
+ .svc{padding:20px}
+ .tools span{padding:7px 13px;font-size:.8rem}
+ .about-grid{grid-template-columns:1fr;gap:8px}
+ .about-copy p:first-child{margin-top:26px}
+ .process{grid-template-columns:1fr;gap:24px;margin-top:28px}
+ .contact-grid{grid-template-columns:1fr;gap:36px;margin-top:34px}
+ .contact-list li{grid-template-columns:118px 1fr;gap:12px;padding:14px 0}
+ .project-panel{padding:24px 20px}
 }
 </style>
 </head>
 <body>
 <header>
   <div class="wrap nav">
-    <a class="logo" href="#top">Brizzle<span> Creative</span></a>
+    <a class="logo" href="#top" aria-label="Brizzle Creative — Ibrahim Idris">
+      <span class="tile">B</span>
+      <span class="lt"><b>BRIZZLE CREATIVE</b><span>IBRAHIM IDRIS</span></span>
+    </a>
     <nav class="navlinks">
-      <a href="#work">Work</a><a href="#services">Services</a><a href="#about">About</a><a href="#contact">Contact</a>
+      <a href="#work">Work</a><a href="#services">Services</a><a href="#tools">Tools</a><a href="#about">About</a><a href="#process">Process</a><a href="#contact">Contact</a>
     </nav>
-    <a class="btn" href="https://wa.me/2349026927631" target="_blank" rel="noopener">WhatsApp me</a>
+    <a class="btn" href="#contact">Start a Project</a>
   </div>
 </header>
 
@@ -163,27 +233,29 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
     <div class="wrap">
       <div class="hero-grid">
         <div>
-          <span class="badge" id="availability">Available for remote roles worldwide</span>
-          <h1 id="headline">Creative Strategist — AI UGC &amp; product ads that <em>stop the scroll.</em></h1>
+          <span class="badge" id="availability">Available for remote roles — worldwide</span>
+          <h1 id="headline">Ibrahim<br>Idris</h1>
+          <p class="role-line">Video Editor | Videographer | AI Video Creator | Graphic Designer — Brizzle Creative</p>
+          <p class="claim">10+ finished AI ads per week &bull; 3–5 minute VSL within 3 hours</p>
           <p class="lead" id="offer">I make realistic AI UGC ads, product ads and short-form brand videos end to end — concept, generation, voice and final edit — so brands can test more creative, faster.</p>
-          <p class="who" id="nameLine"><b>Ibrahim Idris</b> · Brizzle Creative · Lagos, Nigeria — working remotely worldwide</p>
           <div class="cta">
-            <a class="btn" href="#work">Watch the work</a>
-            <a class="btn ghost" href="https://wa.me/2349026927631" target="_blank" rel="noopener">Book a paid test ad</a>
+            <a class="btn" href="#work">View AI Ads</a>
+            <a class="btn dark" href="https://wa.me/2349026927631" target="_blank" rel="noopener">Start a Project — WhatsApp</a>
           </div>
+          <p class="who" id="nameLine">Ibrahim Idris · Brizzle Creative · Lagos, Nigeria — working remotely worldwide</p>
         </div>
         <div class="photo-frame">
           <figure>
-            <img id="photo" src="photo.jpg" alt="Ibrahim Idris of Brizzle Creative" width="512" height="640" fetchpriority="high">
-            <figcaption>Ibrahim Idris<small>Creative Strategist · Video Editor · AI Video Creator</small></figcaption>
+            <img id="photo" src="photo.jpg" alt="Ibrahim Idris of Brizzle Creative" width="512" height="683" fetchpriority="high">
+            <span class="vcaption">Creative Strategist</span>
           </figure>
         </div>
       </div>
       <div class="stats">
-        <div class="stat"><b>3+ years</b><span>video experience</span></div>
-        <div class="stat"><b>2y 4m</b><span>brand &amp; DTC ads</span></div>
-        <div class="stat"><b>10+</b><span>finished AI ads per week</span></div>
-        <div class="stat"><b>3 hours</b><span>turnaround, 3–5 min VSLs</span></div>
+        <div class="stat"><b>3+ Years</b><span>Video Experience</span></div>
+        <div class="stat"><b>2 Yrs 4 Mos</b><span>Brand &amp; DTC Ads</span></div>
+        <div class="stat"><b>10+ / Week</b><span>Finished AI Ads</span></div>
+        <div class="stat"><b>3 Hours</b><span>3–5 Min VSL Turnaround</span></div>
       </div>
     </div>
   </div>
@@ -191,17 +263,23 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
   <section id="work">
     <div class="wrap">
       <p class="kicker">Selected Work</p>
-      <h2>Ads built to be watched</h2>
-      <p class="sub">Every piece below plays muted as you scroll — tap any video to watch it full-screen with sound.</p>
+      <h2>Finished ads, not promises.</h2>
+      <div class="work-sub">
+        <h3>AI Ads That Stop The Scroll</h3>
+        <p class="note">Every piece below plays muted as you scroll — tap any video to watch it full-screen with sound.</p>
+        <hr class="gold-rule">
+        <p class="browse">Browse All Work ↓</p>
+      </div>
+      <p class="sub" style="margin-top:18px">Realistic AI UGC ads, product ads and short-form brand videos — concept, generation, voice and final edit, end to end.</p>
       <div class="filters" role="tablist" aria-label="Filter work by category">
-        <button class="active" data-filter="All">All</button>
+        <button class="active" data-filter="All">All Work</button>
         <button data-filter="AI Ads">AI Ads</button>
         <button data-filter="Brand">Brand</button>
         <button data-filter="Short-Form">Short-Form</button>
         <button data-filter="Football">Football</button>
         <button data-filter="Wedding">Wedding</button>
       </div>
-      <div class="grid" id="grid"></div>
+      <div id="grid"></div>
     </div>
   </section>
 
@@ -217,53 +295,88 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
         <div class="svc"><span class="num">05</span><h3>Short-Form Content</h3><p>Reels, TikToks and Shorts edited for retention: fast cuts, captions, and sound that holds attention.</p></div>
         <div class="svc"><span class="num">06</span><h3>Brand Commercials</h3><p>Cinematic brand promos and campaign films with a premium, polished finish.</p></div>
       </div>
-      <p class="kicker" style="margin-top:44px">Toolkit</p>
+    </div>
+  </section>
+
+  <section id="tools">
+    <div class="wrap">
+      <p class="kicker">Toolkit</p>
+      <h2>The tools behind the work</h2>
+      <p class="sub">AI generation, voice and professional editing — combined end to end on every ad.</p>
       <div class="tools">
-        <span>Higgsfield</span><span>Kling</span><span>Seedance</span><span>Google Flow</span><span>HeyGen</span><span>ElevenLabs</span><span>ChatGPT</span><span>Claude</span><span>Gemini</span><span>Adobe Premiere Pro</span><span>DaVinci Resolve</span><span>CapCut</span><span>Canva</span>
+        <span><i>AI Video</i>Higgsfield</span><span><i>AI Video</i>Kling</span><span><i>AI Video</i>Seedance</span><span><i>AI Video</i>Google Flow</span><span><i>Avatar</i>HeyGen</span><span><i>Voice</i>ElevenLabs</span><span><i>AI</i>ChatGPT</span><span><i>AI</i>Claude</span><span><i>AI</i>Gemini</span><span><i>Edit</i>Adobe Premiere Pro</span><span><i>Edit</i>DaVinci Resolve</span><span><i>Edit</i>CapCut</span><span><i>Design</i>Canva</span>
       </div>
     </div>
   </section>
 
   <section id="about">
     <div class="wrap">
+      <p class="kicker">About</p>
+      <h2 id="aboutHeading">Proof first.<br>Everything else after.</h2>
       <div class="about-grid">
-        <div>
-          <p class="kicker">About</p>
-          <h2 id="aboutHeading">Fast creative, without the agency wait</h2>
+        <ul class="proof">
+          <li><b>3+ years of video experience</b> — editing, videography and AI video creation.</li>
+          <li><b>2 years 4 months of brand &amp; DTC ads</b> — including work for Vareya, Farmzid and Brizzle.</li>
+          <li><b>10+ finished AI ads per week</b> — concept, generation, voice and final edit.</li>
+          <li><b>3-hour turnaround</b> — on 3–5 minute VSLs, without dropping quality.</li>
+          <li><b>Remote worldwide, immediate start</b> — overlapping US hours, full-time or project-based, rate negotiable. Happy to prove it first with a paid test ad.</li>
+        </ul>
+        <div class="about-copy">
           <div id="aboutText"></div>
-          <p>Video Editor · Videographer · AI Video Creator · Graphic Designer</p>
-        </div>
-        <div>
-          <p class="kicker">Process</p>
-          <h2>Brief to delivery</h2>
-          <ol class="process">
-            <li><span class="n">1</span><div><b>Brief</b><span>Your product, audience and the angle we're testing.</span></div></li>
-            <li><span class="n">2</span><div><b>Concept &amp; Hooks</b><span>Scroll-stopping opening lines and concepts.</span></div></li>
-            <li><span class="n">3</span><div><b>AI Generation</b><span>Realistic UGC and product scenes, generated to brief.</span></div></li>
-            <li><span class="n">4</span><div><b>Voice &amp; Captions</b><span>Natural AI voiceover with burned-in captions.</span></div></li>
-            <li><span class="n">5</span><div><b>Edit &amp; Sound</b><span>Pace, cuts, music and sound design.</span></div></li>
-            <li><span class="n">6</span><div><b>Delivery &amp; Variations</b><span>Final files plus hook/angle variations for testing.</span></div></li>
-          </ol>
+          <p class="roles">Video Editor · Videographer · AI Video Creator · Graphic Designer</p>
         </div>
       </div>
     </div>
   </section>
 
-  <section id="contact">
+  <section id="process">
     <div class="wrap">
-      <div class="contact">
-        <p class="kicker">Let's Work</p>
-        <h2>Want ads like these for your brand?</h2>
-        <p class="sub">Message me on WhatsApp or email — tell me about your product and I'll come back with concepts. Paid test ads available.</p>
-        <div class="contact-links">
-          <a class="btn" id="waBtn" href="https://wa.me/2349026927631" target="_blank" rel="noopener">WhatsApp +234 902 692 7631</a>
-          <a class="btn ghost" id="emailBtn" href="mailto:idrisdamilare123@gmail.com">idrisdamilare123@gmail.com</a>
-        </div>
-        <div class="socials">
-          <a id="igLink" href="https://instagram.com/brizzlegram_" target="_blank" rel="noopener">Instagram @brizzlegram_</a>
-          <a id="xLink" href="https://x.com/brizzlexg" target="_blank" rel="noopener">X @brizzlexg</a>
-          <a id="ttLink" href="https://tiktok.com/@pitchiqvault" target="_blank" rel="noopener">TikTok @pitchiqvault</a>
-        </div>
+      <p class="kicker">Process</p>
+      <h2>From brief to finished ad</h2>
+      <ol class="process">
+        <li><span class="n">01</span><b>Brief</b><span>Your product, audience and the angle we're testing.</span></li>
+        <li><span class="n">02</span><b>Concept &amp; Hooks</b><span>Scroll-stopping opening lines and concepts.</span></li>
+        <li><span class="n">03</span><b>AI Generation</b><span>Realistic UGC and product scenes, generated to brief.</span></li>
+        <li><span class="n">04</span><b>Voice &amp; Captions</b><span>Natural AI voiceover with burned-in captions.</span></li>
+        <li><span class="n">05</span><b>Edit &amp; Sound</b><span>Pace, cuts, music and sound design.</span></li>
+        <li><span class="n">06</span><b>Delivery &amp; Variations</b><span>Final files plus hook/angle variations for testing.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <div class="wrap">
+      <p class="kicker">Contact</p>
+      <h2>Let's Make The Idea Impossible<br>To Skip.</h2>
+      <p class="sub">Message me on WhatsApp or email — tell me about your product and I'll come back with concepts. Paid test ads available.</p>
+      <div class="contact-grid">
+        <ul class="contact-list">
+          <li><span class="lab">WhatsApp</span><a id="waBtn" href="https://wa.me/2349026927631" target="_blank" rel="noopener">+234 902 692 7631</a></li>
+          <li><span class="lab">Email</span><a id="emailBtn" href="mailto:idrisdamilare123@gmail.com">idrisdamilare123@gmail.com</a></li>
+          <li><span class="lab">Instagram</span><a id="igLink" href="https://instagram.com/brizzlegram_" target="_blank" rel="noopener">@brizzlegram_</a></li>
+          <li><span class="lab">X (Twitter)</span><a id="xLink" href="https://x.com/brizzlexg" target="_blank" rel="noopener">@brizzlexg</a></li>
+          <li><span class="lab">TikTok</span><a id="ttLink" href="https://tiktok.com/@pitchiqvault" target="_blank" rel="noopener">@pitchiqvault</a></li>
+          <li><span class="lab">Location</span><span class="val">Lagos, Nigeria — remote worldwide</span></li>
+        </ul>
+        <form class="project-panel" id="projectForm">
+          <h3>Start a project</h3>
+          <label for="cfName">Your name</label>
+          <input id="cfName" type="text" autocomplete="name" placeholder="Your name">
+          <label for="cfType">Project type</label>
+          <select id="cfType">
+            <option>AI UGC Ad</option>
+            <option>AI Product Ad</option>
+            <option>Direct-Response Video Ad</option>
+            <option>VSL Editing</option>
+            <option>Short-Form Content</option>
+            <option>Brand Commercial</option>
+            <option>Something else</option>
+          </select>
+          <label for="cfAbout">About your project</label>
+          <textarea id="cfAbout" placeholder="Tell me about your product and what you want the ad to do"></textarea>
+          <button class="btn" type="submit">Send via WhatsApp</button>
+          <p class="note">Opens WhatsApp with your message ready to send.</p>
+        </form>
       </div>
     </div>
   </section>
@@ -271,8 +384,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
 
 <footer>
   <div class="wrap">
-    <span>© <span id="year"></span> Brizzle Creative — Ibrahim Idris</span>
-    <span>Lagos, Nigeria · Remote worldwide</span>
+    <div>© <span id="year"></span> Brizzle Creative — Ibrahim Idris · Lagos, Nigeria · Remote worldwide</div>
+    <div class="flinks"><a href="#work">Work</a> · <a href="#services">Services</a> · <a href="#contact">Contact</a></div>
   </div>
 </footer>
 
@@ -288,34 +401,57 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function path(p){return String(p||'').replace(/^\//,'');}
 var grid=document.getElementById('grid');
+var waDigits='2349026927631';
+var CATEGORIES=[
+ {key:'AI Ads',heading:'AI Ads & Product Ads',desc:'AI UGC and product ads — concept, generation, voice and final edit.',cols:'cols3'},
+ {key:'Brand',heading:'Brand & Commercial',desc:'Brand promotions, product ads and commercial edits.',cols:'cols4'},
+ {key:'Short-Form',heading:'Short-Form & Storytelling',desc:'Short-form content and visual storytelling edits.',cols:'cols3'},
+ {key:'Football',heading:'Football Edits',desc:'Player edits, highlights and aura-style football cuts.',cols:'cols4'},
+ {key:'Wedding',heading:'Wedding & Events',desc:'Wedding highlight films and event edits.',cols:'cols1'}
+];
 function renderWork(work){
   grid.innerHTML='';
-  (work||[]).filter(function(w){return w.visible!==false;}).forEach(function(w){
-    var card=document.createElement('article');card.className='card';card.dataset.category=w.category||'';
-    card.innerHTML='<div class="thumb" role="button" tabindex="0" aria-label="Play '+esc(w.title)+' with sound">'+
-      '<video muted loop playsinline preload="none" poster="'+esc(path(w.poster))+'" data-src="'+esc(path(w.video))+'"></video>'+
-      '<span class="sound">Tap for sound</span><span class="play"></span></div>'+
-      '<div class="card-body"><span class="cat">'+esc(w.category)+'</span><h3>'+esc(w.title)+'</h3><p>'+esc(w.description)+'</p></div>';
-    var t=card.querySelector('.thumb');
-    t.addEventListener('click',function(){openLightbox(w);});
-    t.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openLightbox(w);}});
-    grid.appendChild(card);
+  var items=(work||[]).filter(function(w){return w.visible!==false;});
+  CATEGORIES.forEach(function(cat){
+    var inCat=items.filter(function(w){return (w.category||'')===cat.key;});
+    if(!inCat.length)return;
+    var sec=document.createElement('div');sec.className='cat-section';sec.dataset.category=cat.key;
+    sec.innerHTML='<div class="cat-head"><h3>'+esc(cat.heading)+'</h3><p>'+esc(cat.desc)+'</p></div><div class="grid '+cat.cols+'"></div>';
+    var g=sec.querySelector('.grid');
+    inCat.forEach(function(w){
+      var card=document.createElement('article');card.className='card';card.dataset.category=w.category||'';
+      card.innerHTML='<div class="thumb" role="button" tabindex="0" aria-label="Play '+esc(w.title)+' with sound">'+
+        '<video muted loop playsinline preload="none" poster="'+esc(path(w.poster))+'" data-src="'+esc(path(w.video))+'"></video>'+
+        '<span class="tag">'+esc(w.category)+'</span><span class="ratio">9:16</span>'+
+        '<span class="sound">Tap for sound</span><span class="play"></span></div>'+
+        '<div class="card-body"><h4>'+esc(w.title)+'</h4><p>'+esc(w.description)+'</p></div>';
+      var t=card.querySelector('.thumb');
+      t.addEventListener('click',function(){openLightbox(w);});
+      t.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openLightbox(w);}});
+      g.appendChild(card);
+    });
+    grid.appendChild(sec);
   });
   document.querySelectorAll('.thumb video').forEach(function(v){io.observe(v);});
 }
 function applySettings(s){
   if(!s)return;
   var set=function(id,val){var el=document.getElementById(id);if(el&&val)el.textContent=val;};
-  set('availability',s.availability);set('headline',s.headline);set('offer',s.offer);set('nameLine',s.name_line);set('aboutHeading',s.about_heading);
+  set('availability',s.availability);set('offer',s.offer);set('nameLine',s.name_line);
+  if(s.headline){var h=document.getElementById('headline');var words=String(s.headline).trim().split(/\s+/);
+    h.innerHTML=words.length===2?esc(words[0])+'<br>'+esc(words[1]):esc(s.headline);}
+  if(s.about_heading){var ah=document.getElementById('aboutHeading');
+    ah.innerHTML=String(s.about_heading).split(/\.\s+/).map(function(p){return esc(p.replace(/\.$/,''))+'.';}).join('<br>');}
   if(s.photo)document.getElementById('photo').src=path(s.photo);
   if(s.about)document.getElementById('aboutText').innerHTML=s.about.split(/\n\s*\n/).map(function(p){return '<p>'+esc(p)+'</p>';}).join('');
   var digits=String(s.whatsapp||'').replace(/\D/g,'');
-  if(digits){document.querySelectorAll('a[href^="https://wa.me/"]').forEach(function(a){a.href='https://wa.me/'+digits;});
-    var wb=document.getElementById('waBtn');if(wb)wb.textContent='WhatsApp '+s.whatsapp;}
+  if(digits){waDigits=digits;
+    document.querySelectorAll('a[href^="https://wa.me/"]').forEach(function(a){a.href='https://wa.me/'+digits;});
+    var wb=document.getElementById('waBtn');if(wb)wb.textContent=s.whatsapp;}
   if(s.email){var eb=document.getElementById('emailBtn');eb.href='mailto:'+s.email;eb.textContent=s.email;}
-  var soc=[['igLink','https://instagram.com/','Instagram ',s.instagram],['xLink','https://x.com/','X ',s.x],['ttLink','https://tiktok.com/','TikTok ',s.tiktok]];
-  soc.forEach(function(x){if(!x[3])return;var el=document.getElementById(x[0]);var h=String(x[3]).replace(/^@/,'');
-    el.href=x[1]+(x[0]==='ttLink'?'@':'')+h;el.textContent=x[2]+'@'+h;});
+  var soc=[['igLink','https://instagram.com/',s.instagram],['xLink','https://x.com/',s.x],['ttLink','https://tiktok.com/',s.tiktok]];
+  soc.forEach(function(x){if(!x[2])return;var el=document.getElementById(x[0]);var h=String(x[2]).replace(/^@/,'');
+    el.href=x[1]+(x[0]==='ttLink'?'@':'')+h;el.textContent='@'+h;});
 }
 document.getElementById('year').textContent=new Date().getFullYear();
 fetch('content.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
@@ -328,10 +464,10 @@ document.querySelectorAll('.filters button').forEach(function(btn){
     document.querySelectorAll('.filters button').forEach(function(b){ b.classList.remove('active'); });
     btn.classList.add('active');
     var f = btn.dataset.filter;
-    document.querySelectorAll('.card').forEach(function(card){
-      var show = (f === 'All' || card.dataset.category === f);
-      card.classList.toggle('hide', !show);
-      if(!show){ var v = card.querySelector('video'); v.pause(); }
+    document.querySelectorAll('.cat-section').forEach(function(sec){
+      var show = (f === 'All' || sec.dataset.category === f);
+      sec.classList.toggle('hide', !show);
+      if(!show){ sec.querySelectorAll('video').forEach(function(v){ v.pause(); }); }
     });
     requestAnimationFrame(pickPlaying);
   });
@@ -342,7 +478,8 @@ var ratios = new Map();
 function pickPlaying(){
   var best = null, bestRatio = 0.35;
   ratios.forEach(function(ratio, video){
-    if(ratio > bestRatio && !video.closest('.card').classList.contains('hide')){ bestRatio = ratio; best = video; }
+    var sec = video.closest('.cat-section');
+    if(ratio > bestRatio && !(sec && sec.classList.contains('hide'))){ bestRatio = ratio; best = video; }
   });
   document.querySelectorAll('.thumb video').forEach(function(v){
     if(v === best){
@@ -380,6 +517,16 @@ function closeLightbox(){
 document.getElementById('lbClose').addEventListener('click', closeLightbox);
 lb.addEventListener('click', function(e){ if(e.target === lb) closeLightbox(); });
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && lb.classList.contains('open')) closeLightbox(); });
+
+/* Start a project -> WhatsApp */
+document.getElementById('projectForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var name=document.getElementById('cfName').value.trim();
+  var type=document.getElementById('cfType').value;
+  var about=document.getElementById('cfAbout').value.trim();
+  var msg='Hi Ibrahim, I\'m '+(name||'...')+'. I want a '+type+'.'+(about?' '+about:'');
+  window.open('https://wa.me/'+waDigits+'?text='+encodeURIComponent(msg),'_blank','noopener');
+});
 </script>
 </body>
 </html>
