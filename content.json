@@ -1,0 +1,170 @@
+{
+  "settings": {
+    "availability": "Available for remote roles worldwide",
+    "headline": "Creative Strategist — AI UGC & product ads that stop the scroll.",
+    "offer": "I make realistic AI UGC ads, product ads and short-form brand videos end to end — concept, generation, voice and final edit — so brands can test more creative, faster.",
+    "name_line": "Ibrahim Idris · Brizzle Creative · Lagos, Nigeria — working remotely worldwide",
+    "photo": "/photo.jpg",
+    "about_heading": "Fast creative, without the agency wait",
+    "about": "I'm Ibrahim Idris of Brizzle Creative, based in Lagos, Nigeria and working remotely worldwide. I bring 3+ years of video experience, including 2 years 4 months making brand and DTC ads for names like Vareya, Farmzid and Brizzle.\n\nI overlap US working hours, I'm available full-time with an immediate start (rate negotiable), and I'm happy to prove it first — ask me about a paid test ad.",
+    "whatsapp": "+234 902 692 7631",
+    "email": "idrisdamilare123@gmail.com",
+    "instagram": "@brizzlegram_",
+    "x": "@brizzlexg",
+    "tiktok": "@pitchiqvault"
+  },
+  "work": [
+    {
+      "title": "Canadian's Cart — AI Commercial",
+      "category": "AI Ads",
+      "description": "AI commercial ad, concept to final edit.",
+      "video": "/videos/canadians-cart-ai-commercial.mp4",
+      "poster": "/posters/canadians-cart-ai-commercial.jpg",
+      "visible": true
+    },
+    {
+      "title": "Canadian's Cart — 3D Motion Ad",
+      "category": "AI Ads",
+      "description": "3D motion product ad built for the feed.",
+      "video": "/videos/canadians-cart-3d-motion.mp4",
+      "poster": "/posters/canadians-cart-3d-motion.jpg",
+      "visible": true
+    },
+    {
+      "title": "Vareya — AI Perfume Ad",
+      "category": "AI Ads",
+      "description": "AI perfume ad with a luxury, cinematic feel.",
+      "video": "/videos/vareya-ai-perfume-ad.mp4",
+      "poster": "/posters/vareya-ai-perfume-ad.jpg",
+      "visible": true
+    },
+    {
+      "title": "CowryWise — AI Fintech Ad",
+      "category": "AI Ads",
+      "description": "Concept AI fintech ad (spec work) — hook-first vertical cut.",
+      "video": "/videos/cowrywise-ai-fintech-ad.mp4",
+      "poster": "/posters/cowrywise-ai-fintech-ad.jpg",
+      "visible": true
+    },
+    {
+      "title": "AI Brand UGC Ad",
+      "category": "AI Ads",
+      "description": "Realistic AI UGC ad in a creator-led style.",
+      "video": "/videos/ai-brand-ugc-ad.mp4",
+      "poster": "/posters/ai-brand-ugc-ad.jpg",
+      "visible": true
+    },
+    {
+      "title": "Cinematic — AI Promo",
+      "category": "AI Ads",
+      "description": "Cinematic AI promo piece.",
+      "video": "/videos/cinematic-ai-promo.mp4",
+      "poster": "/posters/cinematic-ai-promo.jpg",
+      "visible": true
+    },
+    {
+      "title": "Farmzid — Promotion Ad",
+      "category": "Brand",
+      "description": "Brand promotion ad, edited for direct response.",
+      "video": "/videos/farmzid-promotion-ad.mp4",
+      "poster": "/posters/farmzid-promotion-ad.jpg",
+      "visible": true
+    },
+    {
+      "title": "Brand Video Edit",
+      "category": "Brand",
+      "description": "Brand video edit with captions and sound design.",
+      "video": "/videos/brand-video-edit.mp4",
+      "poster": "/posters/brand-video-edit.jpg",
+      "visible": true
+    },
+    {
+      "title": "Limah — Product Ad",
+      "category": "Brand",
+      "description": "Product ad cut for short-form placements.",
+      "video": "/videos/limah-product-ad.mp4",
+      "poster": "/posters/limah-product-ad.jpg",
+      "visible": true
+    },
+    {
+      "title": "AI UGC Ad",
+      "category": "AI Ads",
+      "description": "AI UGC ad — concept, voice and edit end to end.",
+      "video": "/videos/ai-ugc-ad.mp4",
+      "poster": "/posters/ai-ugc-ad.jpg",
+      "visible": true
+    },
+    {
+      "title": "Visual Storytelling Content",
+      "category": "Short-Form",
+      "description": "Short-form visual storytelling edit.",
+      "video": "/videos/visual-storytelling-content.mp4",
+      "poster": "/posters/visual-storytelling-content.jpg",
+      "visible": true
+    },
+    {
+      "title": "Short-Form Content Edit",
+      "category": "Short-Form",
+      "description": "Fast-paced short-form content edit.",
+      "video": "/videos/short-form-content-edit.mp4",
+      "poster": "/posters/short-form-content-edit.jpg",
+      "visible": true
+    },
+    {
+      "title": "Content Edit — Creator Series",
+      "category": "Short-Form",
+      "description": "Creator-series content edit.",
+      "video": "/videos/content-edit-creator-series.mp4",
+      "poster": "/posters/content-edit-creator-series.jpg",
+      "visible": true
+    },
+    {
+      "title": "Lamine — Player Edit",
+      "category": "Football",
+      "description": "Football player edit (fan/spec work).",
+      "video": "/videos/lamine-player-edit.mp4",
+      "poster": "/posters/lamine-player-edit.jpg",
+      "visible": true
+    },
+    {
+      "title": "Football — Final Edit",
+      "category": "Football",
+      "description": "Football final edit (fan/spec work).",
+      "video": "/videos/football-final-edit.mp4",
+      "poster": "/posters/football-final-edit.jpg",
+      "visible": true
+    },
+    {
+      "title": "Match Highlights Edit",
+      "category": "Football",
+      "description": "Match highlights edit (fan/spec work).",
+      "video": "/videos/match-highlights-edit.mp4",
+      "poster": "/posters/match-highlights-edit.jpg",
+      "visible": true
+    },
+    {
+      "title": "Ronaldo — Aura Edit",
+      "category": "Football",
+      "description": "Aura-style football edit (fan/spec work).",
+      "video": "/videos/ronaldo-aura-edit.mp4",
+      "poster": "/posters/ronaldo-aura-edit.jpg",
+      "visible": true
+    },
+    {
+      "title": "Lamine — Aura Edit",
+      "category": "Football",
+      "description": "Aura-style football edit (fan/spec work).",
+      "video": "/videos/lamine-aura-edit.mp4",
+      "poster": "/posters/lamine-aura-edit.jpg",
+      "visible": true
+    },
+    {
+      "title": "Wedding Shoot Edit",
+      "category": "Wedding",
+      "description": "Wedding highlight film edit.",
+      "video": "/videos/wedding-shoot-edit.mp4",
+      "poster": "/posters/wedding-shoot-edit.jpg",
+      "visible": true
+    }
+  ]
+}
