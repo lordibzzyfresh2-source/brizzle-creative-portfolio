@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+# ============================================================
+#  ONE THING TO CHANGE BEFORE FIRST USE:
+#  Replace lordibzzyfresh2 below with your GitHub username.
+#  Example:  repo: gramboy/brizzle-creative-portfolio
+# ============================================================
+backend:
+  name: github
+  repo: lordibzzyfresh2-source/brizzle-creative-portfolio
+  branch: main
+  auth_methods: [token]
+
+site_url: https://brizzlecreative.pages.dev
+display_url: https://brizzlecreative.pages.dev
+
+# New uploads from the editor land in media/ and are served from /media/
+media_folder: media
+public_folder: /media
+
+collections:
+  - name: portfolio
+    label: My Portfolio
+    files:
+      - name: content
+        label: Videos, Text & Photo
+        file: content.json
+        format: json
+        fields:
+          - label: My Text & Contact
+            name: settings
+            widget: object
+            fields:
+              - { label: "Availability badge", name: availability, widget: string }
+              - { label: "Big headline", name: headline, widget: string }
+              - { label: "Offer (under headline)", name: offer, widget: text }
+              - { label: "Name line", name: name_line, widget: string }
+              - label: "My photo (JPG/PNG, portrait works best)"
+                name: photo
+                widget: image
+                media_folder: /media
+                public_folder: /media
+              - { label: "About heading", name: about_heading, widget: string }
+              - { label: "About me", name: about, widget: text, hint: "Leave an empty line between paragraphs." }
+              - { label: "WhatsApp number", name: whatsapp, widget: string }
+              - { label: "Email", name: email, widget: string }
+              - { label: "Instagram handle", name: instagram, widget: string }
+              - { label: "X handle", name: x, widget: string }
+              - { label: "TikTok handle", name: tiktok, widget: string }
+          - label: My Videos
+            name: work
+            widget: list
+            label_singular: Video
+            summary: "{{title}} — {{category}}"
+            hint: "Drag to reorder. Each video file must be under 25 MB (MP4 works best)."
+            fields:
+              - { label: "Title", name: title, widget: string }
+              - label: "Category"
+                name: category
+                widget: select
+                options: ["AI Ads", "Brand", "Short-Form", "Football", "Wedding"]
+              - { label: "Description", name: description, widget: text }
+              - label: "Video file (MP4, under 25 MB)"
+                name: video
+                widget: file
+                media_folder: /media
+                public_folder: /media
+                hint: "Upload a new MP4 here to replace this video. Keep it under 25 MB."
+              - label: "Poster image (the picture shown before play)"
+                name: poster
+                widget: image
+                required: false
+                media_folder: /media
+                public_folder: /media
+              - { label: "Show on portfolio", name: visible, widget: boolean, default: true }
