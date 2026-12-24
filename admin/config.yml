@@ -58,6 +58,7 @@ collections:
                 name: category
                 widget: select
                 options: ["AI Ads", "Brand", "Short-Form", "Football", "Wedding"]
+              - { label: "Tag on video (e.g. AI AD)", name: tag, widget: string, required: false }
               - { label: "Description", name: description, widget: text }
               - label: "Video file (MP4, under 25 MB)"
                 name: video
