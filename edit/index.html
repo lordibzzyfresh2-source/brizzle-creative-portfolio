@@ -133,6 +133,9 @@ var nextUid = 1;
 // Pending uploads: key -> {path, blob} ; work items keyed by uid, photo key "photo".
 var pendingFiles = {};
 var pendingPhotoPath = null;
+// Raw files the browser could not decode (e.g. HEVC MOV in Chrome), keyed
+// by uid. On Save they upload in chunks and the site shrinks them itself.
+var pendingRaw = {};
 
 function $(id) { return document.getElementById(id); }
 function showMsg(el, text, kind) {
@@ -356,6 +359,7 @@ function buildWorkCard(entry) {
     shrinkTokens[i] = (shrinkTokens[i] || 0) + 1;
     delete pendingFiles["work-video-" + i];
     delete pendingFiles["work-poster-" + i];
+    delete pendingRaw[i];
     workItems = workItems.filter(function (e) { return e.uid !== i; });
     card.remove();
     $("saveMsg").textContent = entry.isNew
@@ -386,6 +390,7 @@ function onVideoChosen(i, file, posterImg, status) {
   var ext = extOf(file.name);
   var isWebReady = (ext === "mp4" || ext === "webm") && file.size <= AS_IS_MAX_BYTES;
   var token = (shrinkTokens[i] = (shrinkTokens[i] || 0) + 1);
+  delete pendingRaw[i];
   if (isWebReady) {
     acceptVideo(i, file, ext, posterImg, status, token, null);
     return;
@@ -400,7 +405,7 @@ function onVideoChosen(i, file, posterImg, status) {
   shrinking++;
   updateSaveEnabled();
   status.textContent = "Shrinking your video small… e go take about as long as the video. No close this page.";
-  shrinkWithFallback(file, audioCtx, function (pct, phaseText) {
+  shrinkVideo(file, audioCtx, function (pct, phaseText) {
     if (shrinkTokens[i] !== token) return;
     status.textContent = phaseText ||
       ("Shrinking your video small… " + pct + "% — e go take about as long as the video. No close this page.");
@@ -414,8 +419,13 @@ function onVideoChosen(i, file, posterImg, status) {
     shrinking--;
     updateSaveEnabled();
     if (shrinkTokens[i] !== token) return;
-    status.className = "status bad";
-    status.textContent = "E no gree shrink for this browser. Try again, or send am to Muse.";
+    // Browser cannot decode this format (e.g. HEVC MOV in Chrome). Keep the
+    // raw file: on Save it uploads in chunks and the site shrinks it itself.
+    delete pendingFiles["work-video-" + i];
+    delete pendingFiles["work-poster-" + i];
+    pendingRaw[i] = { file: file, ext: ext };
+    status.className = "status good";
+    status.textContent = "Video ready. Press Save — the site go shrink am by itself.";
   });
 }
 
@@ -572,154 +582,6 @@ function shrinkVideo(file, audioCtx, onProgress) {
   });
 }
 
-// Native shrink first (fast, real-time). If the browser cannot decode the
-// file at all — e.g. an HEVC MOV in Chrome — fall back to ffmpeg.wasm,
-// which decodes anything. Either way the user just picks a file.
-function shrinkWithFallback(file, audioCtx, onProgress) {
-  return shrinkVideo(file, audioCtx, onProgress).catch(function () {
-    if (onProgress) onProgress(0, "Preparing shrink tool… one time only. No close this page.");
-    return shrinkVideoFfmpeg(file, onProgress);
-  });
-}
-
-// ---------- ffmpeg.wasm fallback (lazy-loaded, pinned versions) ----------
-// Single-thread @ffmpeg/core: no COOP/COEP headers needed. The ~32 MB core
-// downloads only the first time a file needs it, then the browser caches it.
-var FFMPEG_CDN = "https://cdn.jsdelivr.net/npm";
-var ffmpegInstance = null;
-var ffmpegLoading = null;
-var ffmpegQueue = Promise.resolve();
-
-function loadScriptOnce(src) {
-  return new Promise(function (resolve, reject) {
-    var s = document.createElement("script");
-    s.src = src;
-    s.onload = resolve;
-    s.onerror = function () { reject(new Error("script-load")); };
-    document.head.appendChild(s);
-  });
-}
-function toBlobURL(url, mime) {
-  return fetch(url).then(function (r) {
-    if (!r.ok) throw new Error("cdn-" + r.status);
-    return r.blob();
-  }).then(function (blob) {
-    return URL.createObjectURL(new Blob([blob], { type: mime }));
-  });
-}
-function loadFfmpeg() {
-  if (ffmpegInstance) return Promise.resolve(ffmpegInstance);
-  if (ffmpegLoading) return ffmpegLoading;
-  ffmpegLoading = loadScriptOnce(FFMPEG_CDN + "/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js")
-    .then(function () {
-      return Promise.all([
-        toBlobURL(FFMPEG_CDN + "/@ffmpeg/core@0.12.6/dist/umd/ffmpeg-core.js", "text/javascript"),
-        toBlobURL(FFMPEG_CDN + "/@ffmpeg/core@0.12.6/dist/umd/ffmpeg-core.wasm", "application/wasm"),
-        toBlobURL(FFMPEG_CDN + "/@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js", "text/javascript")
-      ]);
-    })
-    .then(function (urls) {
-      var ff = new window.FFmpegWASM.FFmpeg();
-      return ff.load({ coreURL: urls[0], wasmURL: urls[1], workerURL: urls[2] })
-        .then(function () { ffmpegInstance = ff; return ff; });
-    })
-    .catch(function (err) { ffmpegLoading = null; throw err; });
-  return ffmpegLoading;
-}
-
-// Transcode any format to web-ready MP4 (<= ~18 MB) + poster, in-browser.
-// Runs are queued so two cards never fight over the same wasm filesystem.
-function shrinkVideoFfmpeg(file, onProgress) {
-  var run = ffmpegQueue.then(function () { return shrinkVideoFfmpegRun(file, onProgress); });
-  ffmpegQueue = run.catch(function () {});
-  return run;
-}
-function shrinkVideoFfmpegRun(file, onProgress) {
-  var stamp = Date.now() + "-" + Math.floor(Math.random() * 1e6);
-  var inName = "input-" + stamp + "." + (extOf(file.name) || "mov");
-  var outName = "output-" + stamp + ".mp4";
-  var posterName = "poster-" + stamp + ".jpg";
-  var ff = null;
-  var wakeLock = null;
-  if (navigator.wakeLock && navigator.wakeLock.request) {
-    navigator.wakeLock.request("screen").then(function (wl) { wakeLock = wl; }).catch(function () {});
-  }
-  function onProg(e) {
-    if (onProgress && e && isFinite(e.progress)) {
-      onProgress(Math.max(0, Math.min(99, Math.floor(e.progress * 100))));
-    }
-  }
-  function cleanup() {
-    if (wakeLock && wakeLock.release) wakeLock.release().catch(function () {});
-    if (!ff) return Promise.resolve();
-    try { ff.off("progress", onProg); } catch (e) {}
-    return Promise.all([inName, outName, posterName].map(function (n) {
-      return ff.deleteFile(n).catch(function () {});
-    })).catch(function () {});
-  }
-  return loadFfmpeg().then(function (instance) {
-    ff = instance;
-    if (onProgress) onProgress(0, "Shrinking your video small… 0% — no close this page.");
-    return file.arrayBuffer();
-  }).then(function (buf) {
-    return ff.writeFile(inName, new Uint8Array(buf));
-  }).then(function () {
-    // Probe duration from ffmpeg's own log so bitrate can target ~18 MB.
-    var duration = 0;
-    function onLog(e) {
-      var m = /Duration: (\d+):(\d+):(\d+(?:\.\d+)?)/.exec((e && e.message) || "");
-      if (m) duration = (+m[1]) * 3600 + (+m[2]) * 60 + parseFloat(m[3]);
-    }
-    ff.on("log", onLog);
-    return ff.exec(["-i", inName]).catch(function () { return 1; }).then(function () {
-      try { ff.off("log", onLog); } catch (e) {}
-      return duration;
-    });
-  }).then(function (duration) {
-    var vBps = duration > 0 ? computeVideoBitrate(duration) : 1800000;
-    var kbps = Math.max(250, Math.round(vBps / 1000));
-    ff.on("progress", onProg);
-    return ff.exec([
-      "-i", inName,
-      "-vf", "scale=w='min(720,iw)':h='min(1280,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2",
-      "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p",
-      "-b:v", kbps + "k",
-      "-maxrate", Math.round(kbps * 1.25) + "k",
-      "-bufsize", (kbps * 2) + "k",
-      "-c:a", "aac", "-b:a", "128k",
-      "-movflags", "+faststart",
-      outName
-    ]);
-  }).then(function (code) {
-    if (code !== 0) throw new Error("ffmpeg-exec-" + code);
-    // Poster frame at 1s; very short videos retry at 0s. Poster failure
-    // never blocks the video itself.
-    return ff.exec(["-ss", "1", "-i", outName, "-frames:v", "1", "-vf", "scale=540:-2", posterName])
-      .then(function (c) {
-        if (c === 0) return c;
-        return ff.exec(["-ss", "0", "-i", outName, "-frames:v", "1", "-vf", "scale=540:-2", posterName]);
-      })
-      .catch(function () { return 1; });
-  }).then(function () {
-    return Promise.all([
-      ff.readFile(outName),
-      ff.readFile(posterName).catch(function () { return null; })
-    ]);
-  }).then(function (parts) {
-    var videoData = parts[0], posterData = parts[1];
-    if (!videoData || !videoData.length) throw new Error("ffmpeg-empty");
-    var result = {
-      blob: new Blob([videoData], { type: "video/mp4" }),
-      ext: "mp4",
-      posterBlob: posterData && posterData.length
-        ? new Blob([posterData], { type: "image/jpeg" }) : null
-    };
-    return cleanup().then(function () { return result; });
-  }).catch(function (err) {
-    return cleanup().then(function () { throw err; });
-  });
-}
-
 function capturePoster(file) {
   return new Promise(function (resolve) {
     var url = URL.createObjectURL(file);
@@ -820,6 +682,7 @@ function collectContent() {
   var newItems = [];
   workItems.forEach(function (entry) {
     var i = entry.uid;
+    if (entry.isNew && pendingRaw[i]) return; // workflow inserts it after shrinking
     var item = {
       title: $("work-title-" + i).value.trim() || (entry.isNew ? "New Video" : entry.item.title || "New Video"),
       category: $("work-cat-" + i).value,
@@ -855,22 +718,95 @@ function postSave(payload) {
   });
 }
 
+// Raw server-shrink upload: file goes up in 6 MB chunks to /api/raw,
+// then /api/finalize triggers the site to shrink it in the background.
+var RAW_CHUNK_BYTES = 6 * 1024 * 1024;
+var RAW_EXTS = ["mov", "mp4", "webm", "mkv", "avi", "m4v"];
+
+function postJson(url, payload) {
+  return fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  }).then(function (r) {
+    return r.json().catch(function () { return {}; }).then(function (data) {
+      if (!r.ok) throw new Error(data.error || "Upload failed. Try again.");
+      return data;
+    });
+  });
+}
+
+function uploadRawJob(job, onProgress) {
+  var file = job.file;
+  var total = Math.max(1, Math.ceil(file.size / RAW_CHUNK_BYTES));
+  var uploadId = (window.crypto && crypto.randomUUID)
+    ? crypto.randomUUID()
+    : "up-" + Date.now() + "-" + Math.floor(Math.random() * 1e9);
+  var chain = Promise.resolve();
+  for (var index = 0; index < total; index++) {
+    (function (index) {
+      chain = chain.then(function () {
+        var slice = file.slice(index * RAW_CHUNK_BYTES, (index + 1) * RAW_CHUNK_BYTES);
+        return blobToBase64(slice).then(function (base64) {
+          return postJson("/api/raw", {
+            uploadId: uploadId, index: index, total: total, base64: base64
+          });
+        }).then(function () {
+          if (onProgress) onProgress(Math.round((index + 1) / total * 100));
+        });
+      });
+    })(index);
+  }
+  return chain.then(function () {
+    return postJson("/api/finalize", {
+      uploadId: uploadId,
+      total: total,
+      ext: RAW_EXTS.indexOf(job.ext) !== -1 ? job.ext : "mov",
+      mode: job.mode,
+      oldVideo: job.oldVideo || "",
+      item: job.item
+    });
+  });
+}
+
 $("saveBtn").addEventListener("click", function () {
   var btn = $("saveBtn");
   var msg = $("saveMsg");
   var missingVideo = workItems.some(function (entry) {
-    return entry.isNew && !pendingFiles["work-video-" + entry.uid];
+    return entry.isNew && !pendingFiles["work-video-" + entry.uid] && !pendingRaw[entry.uid];
   });
   if (missingVideo) {
     msg.textContent = "Choose the video file for your new video first, or remove am.";
     return;
   }
+  // Capture raw jobs (with their text fields) before anything re-renders.
+  var rawJobs = [];
+  workItems.forEach(function (entry) {
+    var raw = pendingRaw[entry.uid];
+    if (!raw) return;
+    var i = entry.uid;
+    rawJobs.push({
+      uid: i,
+      file: raw.file,
+      ext: raw.ext,
+      mode: entry.isNew ? "add" : "replace",
+      oldVideo: entry.isNew ? "" : (entry.item.video || ""),
+      item: {
+        title: $("work-title-" + i).value.trim() || "New Video",
+        category: $("work-cat-" + i).value,
+        tag: $("work-tag-" + i).value.trim(),
+        description: $("work-desc-" + i).value.trim(),
+        visible: $("work-visible-" + i).checked
+      }
+    });
+  });
   btn.disabled = true;
   msg.textContent = "Saving… no close this page.";
   var keys = Object.keys(pendingFiles);
   var chain = Promise.resolve();
-  // Upload files one by one (each request stays as small as possible),
-  // then send the updated content last.
+  // Upload normal files one by one (each request stays as small as
+  // possible), then send the updated content. Brand-new raw items are
+  // excluded from content — the shrink workflow inserts them itself.
   keys.forEach(function (key, n) {
     chain = chain.then(function () {
       msg.textContent = "Uploading file " + (n + 1) + " of " + keys.length + "…";
@@ -885,16 +821,34 @@ $("saveBtn").addEventListener("click", function () {
     savedContent = collectContent();
     return postSave({ content: savedContent, files: [] });
   }).then(function () {
+    // Normal save is in. Now upload any raw videos for background shrinking.
+    var rawChain = Promise.resolve();
+    rawJobs.forEach(function (job) {
+      rawChain = rawChain.then(function () {
+        msg.textContent = "Uploading your video… 0% — no close this page.";
+        return uploadRawJob(job, function (pct) {
+          msg.textContent = "Uploading your video… " + pct + "% — no close this page.";
+        });
+      });
+    });
+    return rawChain;
+  }).then(function () {
     pendingFiles = {};
     pendingPhotoPath = null;
+    pendingRaw = {};
     // Refresh editor state from what was just saved, so a second Save
-    // keeps new/removed items and uploaded video paths intact.
+    // keeps new/removed items and uploaded video paths intact. Raw items
+    // appear in the editor after the background shrink finishes.
     content = savedContent;
     buildEditor();
-    msg.textContent = "Saved! Your site go update in 1-2 minutes.";
+    msg.textContent = rawJobs.length
+      ? "Saved! Your video dey shrink for background — e go show for the site in a few minutes."
+      : "Saved! Your site go update in 1-2 minutes.";
     btn.disabled = false;
   }).catch(function (err) {
-    msg.textContent = (err && err.message) || "Save failed. Check network and try again.";
+    // Keep pending state so pressing Save again retries cleanly.
+    msg.textContent = ((err && err.message) || "Save failed. Check network and try again.") +
+      " Press Save again to retry.";
     btn.disabled = false;
   });
 });
