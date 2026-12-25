@@ -136,6 +136,11 @@ var pendingPhotoPath = null;
 // Raw files the browser could not decode (e.g. HEVC MOV in Chrome), keyed
 // by uid. On Save they upload in chunks and the site shrinks them itself.
 var pendingRaw = {};
+// Video paths the user explicitly Removed in this editor session. On Save
+// we merge in any items that appeared in the live content since this tab
+// loaded (e.g. inserted by the background shrink workflow), but removed
+// items must never be resurrected by that merge.
+var removedVideoPaths = new Set();
 
 function $(id) { return document.getElementById(id); }
 function showMsg(el, text, kind) {
@@ -355,6 +360,7 @@ function buildWorkCard(entry) {
   removeBtn.textContent = "Remove";
   removeBtn.addEventListener("click", function () {
     if (!entry.isNew && !confirm("Remove this video from your portfolio?")) return;
+    if (!entry.isNew && entry.item.video) removedVideoPaths.add(entry.item.video);
     // Invalidate any in-flight shrink for this card and drop its uploads.
     shrinkTokens[i] = (shrinkTokens[i] || 0) + 1;
     delete pendingFiles["work-video-" + i];
@@ -705,6 +711,44 @@ function collectContent() {
   return out;
 }
 
+// Stale-tab guard: this editor tab may hold older content than the live
+// site (e.g. the background shrink workflow inserted a new video after
+// the tab loaded). Before saving, merge in any live work item whose
+// video path this editor doesn't know about, so a Save from a stale tab
+// can never delete it. Items explicitly Removed in this session are
+// excluded, and knownPaths includes original paths of replaced videos
+// so a replace never duplicates the old item. Settings are NOT merged —
+// the editor's text fields stay authoritative.
+function mergeFreshWorkItems(editorWork, freshWork, knownPaths, removedPaths) {
+  var knownCounts = {};
+  (knownPaths || []).forEach(function (p) {
+    if (p) knownCounts[p] = (knownCounts[p] || 0) + 1;
+  });
+  var preserved = [];
+  (freshWork || []).forEach(function (item) {
+    if (!item || !item.video) return;
+    if (removedPaths && removedPaths.has(item.video)) return;
+    if (knownCounts[item.video] > 0) { knownCounts[item.video]--; return; }
+    preserved.push(JSON.parse(JSON.stringify(item)));
+  });
+  // insertNewItems places each preserved item after the last item of its
+  // category batch, keeping fresh order among preserved items.
+  return insertNewItems(editorWork, preserved);
+}
+
+function fetchFreshContent() {
+  return fetch("/content.json?ts=" + Date.now())
+    .then(function (r) {
+      if (!r.ok) throw new Error("fresh content fetch failed: " + r.status);
+      return r.json();
+    })
+    .catch(function (err) {
+      // Never block a save on the merge check; fall back to editor state.
+      console.log("Could not fetch fresh content before save; saving editor state as-is.", err);
+      return null;
+    });
+}
+
 function postSave(payload) {
   return fetch("/api/save", {
     method: "POST",
@@ -842,7 +886,21 @@ $("saveBtn").addEventListener("click", function () {
   chain.then(function () {
     msg.textContent = "Publishing your changes…";
     savedContent = collectContent();
-    return postSave({ content: savedContent, files: [] });
+    // Fetch the live content right before saving and merge in any work
+    // items added since this tab loaded, so a stale tab can't delete
+    // them. Known paths cover both collected paths and the original
+    // paths of items whose video is being replaced.
+    var knownPaths = savedContent.work.map(function (item) { return item.video; });
+    workItems.forEach(function (entry) {
+      if (entry.item && entry.item.video) knownPaths.push(entry.item.video);
+    });
+    return fetchFreshContent().then(function (fresh) {
+      if (fresh && Array.isArray(fresh.work)) {
+        savedContent.work = mergeFreshWorkItems(
+          savedContent.work, fresh.work, knownPaths, removedVideoPaths);
+      }
+      return postSave({ content: savedContent, files: [] });
+    });
   }).then(function () {
     // Normal save is in. Now upload any raw videos for background shrinking.
     var rawChain = Promise.resolve();
@@ -865,7 +923,7 @@ $("saveBtn").addEventListener("click", function () {
     content = savedContent;
     buildEditor();
     msg.textContent = rawJobs.length
-      ? "Saved! Your video dey shrink for background — e go show for the site in 2-5 minutes."
+      ? "Saved! Your video dey shrink for background — e go show for the site in 2-5 minutes. Refresh this Admin page before your next change."
       : "Saved! Your site go update in 1-2 minutes.";
     btn.disabled = false;
   }).catch(function (err) {
