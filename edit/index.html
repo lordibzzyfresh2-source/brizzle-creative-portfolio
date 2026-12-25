@@ -400,9 +400,10 @@ function onVideoChosen(i, file, posterImg, status) {
   shrinking++;
   updateSaveEnabled();
   status.textContent = "Shrinking your video small… e go take about as long as the video. No close this page.";
-  shrinkVideo(file, audioCtx, function (pct) {
+  shrinkWithFallback(file, audioCtx, function (pct, phaseText) {
     if (shrinkTokens[i] !== token) return;
-    status.textContent = "Shrinking your video small… " + pct + "% — e go take about as long as the video. No close this page.";
+    status.textContent = phaseText ||
+      ("Shrinking your video small… " + pct + "% — e go take about as long as the video. No close this page.");
   }).then(function (result) {
     shrinking--;
     updateSaveEnabled();
@@ -414,7 +415,7 @@ function onVideoChosen(i, file, posterImg, status) {
     updateSaveEnabled();
     if (shrinkTokens[i] !== token) return;
     status.className = "status bad";
-    status.textContent = "This video format no gree for browser. Send am to Muse, e go shrink am for you.";
+    status.textContent = "E no gree shrink for this browser. Try again, or send am to Muse.";
   });
 }
 
@@ -568,6 +569,154 @@ function shrinkVideo(file, audioCtx, onProgress) {
       }
     };
     video.src = url;
+  });
+}
+
+// Native shrink first (fast, real-time). If the browser cannot decode the
+// file at all — e.g. an HEVC MOV in Chrome — fall back to ffmpeg.wasm,
+// which decodes anything. Either way the user just picks a file.
+function shrinkWithFallback(file, audioCtx, onProgress) {
+  return shrinkVideo(file, audioCtx, onProgress).catch(function () {
+    if (onProgress) onProgress(0, "Preparing shrink tool… one time only. No close this page.");
+    return shrinkVideoFfmpeg(file, onProgress);
+  });
+}
+
+// ---------- ffmpeg.wasm fallback (lazy-loaded, pinned versions) ----------
+// Single-thread @ffmpeg/core: no COOP/COEP headers needed. The ~32 MB core
+// downloads only the first time a file needs it, then the browser caches it.
+var FFMPEG_CDN = "https://cdn.jsdelivr.net/npm";
+var ffmpegInstance = null;
+var ffmpegLoading = null;
+var ffmpegQueue = Promise.resolve();
+
+function loadScriptOnce(src) {
+  return new Promise(function (resolve, reject) {
+    var s = document.createElement("script");
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = function () { reject(new Error("script-load")); };
+    document.head.appendChild(s);
+  });
+}
+function toBlobURL(url, mime) {
+  return fetch(url).then(function (r) {
+    if (!r.ok) throw new Error("cdn-" + r.status);
+    return r.blob();
+  }).then(function (blob) {
+    return URL.createObjectURL(new Blob([blob], { type: mime }));
+  });
+}
+function loadFfmpeg() {
+  if (ffmpegInstance) return Promise.resolve(ffmpegInstance);
+  if (ffmpegLoading) return ffmpegLoading;
+  ffmpegLoading = loadScriptOnce(FFMPEG_CDN + "/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js")
+    .then(function () {
+      return Promise.all([
+        toBlobURL(FFMPEG_CDN + "/@ffmpeg/core@0.12.6/dist/umd/ffmpeg-core.js", "text/javascript"),
+        toBlobURL(FFMPEG_CDN + "/@ffmpeg/core@0.12.6/dist/umd/ffmpeg-core.wasm", "application/wasm"),
+        toBlobURL(FFMPEG_CDN + "/@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js", "text/javascript")
+      ]);
+    })
+    .then(function (urls) {
+      var ff = new window.FFmpegWASM.FFmpeg();
+      return ff.load({ coreURL: urls[0], wasmURL: urls[1], workerURL: urls[2] })
+        .then(function () { ffmpegInstance = ff; return ff; });
+    })
+    .catch(function (err) { ffmpegLoading = null; throw err; });
+  return ffmpegLoading;
+}
+
+// Transcode any format to web-ready MP4 (<= ~18 MB) + poster, in-browser.
+// Runs are queued so two cards never fight over the same wasm filesystem.
+function shrinkVideoFfmpeg(file, onProgress) {
+  var run = ffmpegQueue.then(function () { return shrinkVideoFfmpegRun(file, onProgress); });
+  ffmpegQueue = run.catch(function () {});
+  return run;
+}
+function shrinkVideoFfmpegRun(file, onProgress) {
+  var stamp = Date.now() + "-" + Math.floor(Math.random() * 1e6);
+  var inName = "input-" + stamp + "." + (extOf(file.name) || "mov");
+  var outName = "output-" + stamp + ".mp4";
+  var posterName = "poster-" + stamp + ".jpg";
+  var ff = null;
+  var wakeLock = null;
+  if (navigator.wakeLock && navigator.wakeLock.request) {
+    navigator.wakeLock.request("screen").then(function (wl) { wakeLock = wl; }).catch(function () {});
+  }
+  function onProg(e) {
+    if (onProgress && e && isFinite(e.progress)) {
+      onProgress(Math.max(0, Math.min(99, Math.floor(e.progress * 100))));
+    }
+  }
+  function cleanup() {
+    if (wakeLock && wakeLock.release) wakeLock.release().catch(function () {});
+    if (!ff) return Promise.resolve();
+    try { ff.off("progress", onProg); } catch (e) {}
+    return Promise.all([inName, outName, posterName].map(function (n) {
+      return ff.deleteFile(n).catch(function () {});
+    })).catch(function () {});
+  }
+  return loadFfmpeg().then(function (instance) {
+    ff = instance;
+    if (onProgress) onProgress(0, "Shrinking your video small… 0% — no close this page.");
+    return file.arrayBuffer();
+  }).then(function (buf) {
+    return ff.writeFile(inName, new Uint8Array(buf));
+  }).then(function () {
+    // Probe duration from ffmpeg's own log so bitrate can target ~18 MB.
+    var duration = 0;
+    function onLog(e) {
+      var m = /Duration: (\d+):(\d+):(\d+(?:\.\d+)?)/.exec((e && e.message) || "");
+      if (m) duration = (+m[1]) * 3600 + (+m[2]) * 60 + parseFloat(m[3]);
+    }
+    ff.on("log", onLog);
+    return ff.exec(["-i", inName]).catch(function () { return 1; }).then(function () {
+      try { ff.off("log", onLog); } catch (e) {}
+      return duration;
+    });
+  }).then(function (duration) {
+    var vBps = duration > 0 ? computeVideoBitrate(duration) : 1800000;
+    var kbps = Math.max(250, Math.round(vBps / 1000));
+    ff.on("progress", onProg);
+    return ff.exec([
+      "-i", inName,
+      "-vf", "scale=w='min(720,iw)':h='min(1280,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2",
+      "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p",
+      "-b:v", kbps + "k",
+      "-maxrate", Math.round(kbps * 1.25) + "k",
+      "-bufsize", (kbps * 2) + "k",
+      "-c:a", "aac", "-b:a", "128k",
+      "-movflags", "+faststart",
+      outName
+    ]);
+  }).then(function (code) {
+    if (code !== 0) throw new Error("ffmpeg-exec-" + code);
+    // Poster frame at 1s; very short videos retry at 0s. Poster failure
+    // never blocks the video itself.
+    return ff.exec(["-ss", "1", "-i", outName, "-frames:v", "1", "-vf", "scale=540:-2", posterName])
+      .then(function (c) {
+        if (c === 0) return c;
+        return ff.exec(["-ss", "0", "-i", outName, "-frames:v", "1", "-vf", "scale=540:-2", posterName]);
+      })
+      .catch(function () { return 1; });
+  }).then(function () {
+    return Promise.all([
+      ff.readFile(outName),
+      ff.readFile(posterName).catch(function () { return null; })
+    ]);
+  }).then(function (parts) {
+    var videoData = parts[0], posterData = parts[1];
+    if (!videoData || !videoData.length) throw new Error("ffmpeg-empty");
+    var result = {
+      blob: new Blob([videoData], { type: "video/mp4" }),
+      ext: "mp4",
+      posterBlob: posterData && posterData.length
+        ? new Blob([posterData], { type: "image/jpeg" }) : null
+    };
+    return cleanup().then(function () { return result; });
+  }).catch(function (err) {
+    return cleanup().then(function () { throw err; });
   });
 }
 
