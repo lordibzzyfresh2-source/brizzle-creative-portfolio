@@ -1,0 +1,161 @@
+name: Shrink uploaded video
+
+# Triggered by the portfolio editor (functions/api/finalize.js) when a
+# video format the browser cannot decode (e.g. HEVC MOV) is uploaded raw
+# in chunks to Cloudflare KV. Downloads chunks, shrinks with ffmpeg,
+# updates content.json, commits — Cloudflare Pages then redeploys.
+
+on:
+  repository_dispatch:
+    types: [shrink-video]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: shrink-video
+  cancel-in-progress: false
+
+jobs:
+  shrink:
+    runs-on: ubuntu-latest
+    env:
+      UPLOAD_ID: ${{ github.event.client_payload.uploadId }}
+      TOTAL: ${{ github.event.client_payload.total }}
+      EXT: ${{ github.event.client_payload.ext }}
+      MODE: ${{ github.event.client_payload.mode }}
+      OLD_VIDEO: ${{ github.event.client_payload.oldVideo }}
+      ITEM_JSON: ${{ toJSON(github.event.client_payload.item) }}
+      SHRINK_SECRET: ${{ secrets.SHRINK_SECRET }}
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Validate payload and prepare paths
+        run: |
+          set -euo pipefail
+          [[ "$UPLOAD_ID" =~ ^[a-zA-Z0-9-]{8,64}$ ]] || { echo "bad uploadId"; exit 1; }
+          [[ "$TOTAL" =~ ^[0-9]+$ ]] && [ "$TOTAL" -ge 1 ] && [ "$TOTAL" -le 200 ] || { echo "bad total"; exit 1; }
+          case "$EXT" in mov|mp4|webm|mkv|avi|m4v) ;; *) echo "bad ext"; exit 1;; esac
+          case "$MODE" in add|replace) ;; *) echo "bad mode"; exit 1;; esac
+          python3 - <<'PY'
+          import json, os, re, time
+          item = json.loads(os.environ["ITEM_JSON"])
+          title = str(item.get("title") or "New Video")
+          slug = re.sub(r"[^a-z0-9]+", "-", title.lower().replace("’", "").replace("'", "")).strip("-")[:48] or "video"
+          stamp = int(time.time() * 1000)
+          video_path = f"media/{slug}-{stamp}.mp4"
+          poster_path = f"posters/{slug}-{stamp}.jpg"
+          clean_title = " ".join(title.split())[:80]
+          with open(os.environ["GITHUB_ENV"], "a") as f:
+              f.write(f"VIDEO_PATH={video_path}\n")
+              f.write(f"POSTER_PATH={poster_path}\n")
+              f.write(f"COMMIT_MSG=Admin: add shrunk video {clean_title}\n")
+          PY
+
+      - name: Ensure ffmpeg
+        run: |
+          ffmpeg -version >/dev/null 2>&1 || { sudo apt-get update -y && sudo apt-get install -y ffmpeg; }
+          ffmpeg -version | head -1
+
+      - name: Download raw chunks from KV
+        run: |
+          set -euo pipefail
+          : > "input.$EXT"
+          for i in $(seq 0 $((TOTAL - 1))); do
+            curl -fsS -H "x-shrink-secret: $SHRINK_SECRET" \
+              "https://brizzlecreative.pages.dev/api/raw?id=$UPLOAD_ID&index=$i" >> "input.$EXT"
+          done
+          ls -lh "input.$EXT"
+
+      - name: Shrink video and make poster
+        run: |
+          set -euo pipefail
+          DURATION=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "input.$EXT" || echo 0)
+          KBPS=$(python3 -c "
+          import sys
+          try: d = float(sys.argv[1])
+          except Exception: d = 0
+          target = 18 * 1024 * 1024
+          bps = (target * 8) / d - 128000 if d > 0 else 1800000
+          bps = max(250000, min(2500000, bps))
+          print(int(round(bps / 1000)))
+          " "$DURATION")
+          echo "duration=$DURATION kbps=$KBPS"
+          mkdir -p media posters
+          ffmpeg -y -i "input.$EXT" \
+            -vf "scale=w='min(720,iw)':h='min(1280,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2" \
+            -c:v libx264 -preset veryfast -pix_fmt yuv420p \
+            -b:v "${KBPS}k" -maxrate "$((KBPS * 5 / 4))k" -bufsize "$((KBPS * 2))k" \
+            -c:a aac -b:a 128k -movflags +faststart \
+            "$VIDEO_PATH"
+          ffmpeg -y -ss 1 -i "$VIDEO_PATH" -frames:v 1 -vf "scale=540:-2" "$POSTER_PATH" \
+            || ffmpeg -y -ss 0 -i "$VIDEO_PATH" -frames:v 1 -vf "scale=540:-2" "$POSTER_PATH"
+          ls -lh "$VIDEO_PATH" "$POSTER_PATH"
+
+      - name: Update content.json
+        run: |
+          python3 - <<'PY'
+          import json, os
+          item = json.loads(os.environ["ITEM_JSON"])
+          new_item = {
+              "title": str(item.get("title") or "New Video"),
+              "category": str(item.get("category") or "AI Ads"),
+              "tag": str(item.get("tag") or ""),
+              "description": str(item.get("description") or ""),
+              "video": "/" + os.environ["VIDEO_PATH"],
+              "poster": "/" + os.environ["POSTER_PATH"],
+              "visible": item.get("visible") is not False,
+          }
+          with open("content.json") as f:
+              content = json.load(f)
+          work = content.get("work") or []
+          done = False
+          if os.environ.get("MODE") == "replace":
+              old = os.environ.get("OLD_VIDEO") or ""
+              for idx, existing in enumerate(work):
+                  if existing.get("video") == old:
+                      work[idx] = new_item
+                      done = True
+                      break
+          if not done:
+              last = -1
+              for idx, existing in enumerate(work):
+                  if existing.get("category") == new_item["category"]:
+                      last = idx
+              if last == -1:
+                  work.append(new_item)
+              else:
+                  work.insert(last + 1, new_item)
+          content["work"] = work
+          with open("content.json", "w") as f:
+              json.dump(content, f, indent=2, ensure_ascii=False)
+              f.write("\n")
+          print("content.json updated:", new_item["title"], "->", new_item["video"])
+          PY
+
+      - name: Delete raw chunks (best effort)
+        if: always()
+        run: |
+          for i in $(seq 0 $((TOTAL - 1))); do
+            curl -fsS -X DELETE -H "x-shrink-secret: $SHRINK_SECRET" \
+              "https://brizzlecreative.pages.dev/api/raw?id=$UPLOAD_ID&index=$i" >/dev/null || true
+          done
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          rm -f "input.$EXT"
+          git config user.name "Brizzle Admin"
+          git config user.email "admin@brizzlecreative.pages.dev"
+          git add media posters content.json
+          git commit -m "$COMMIT_MSG"
+          for attempt in 1 2; do
+            git pull --rebase origin main && git push origin main && exit 0
+            echo "push attempt $attempt failed, retrying"
+            sleep 5
+          done
+          exit 1
