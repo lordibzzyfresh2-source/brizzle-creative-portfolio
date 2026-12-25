@@ -1,6 +1,7 @@
 // Raw video chunk store for the Brizzle Creative editor.
 // When the browser cannot decode a video (e.g. HEVC MOV in Chrome), the
-// editor uploads the raw file here in 6 MB chunks; a GitHub Actions
+// editor uploads the raw file here in 8 MB binary chunks (4 at a time);
+// a GitHub Actions
 // workflow downloads the chunks, shrinks the video with ffmpeg, and
 // commits the result. Chunks live in Cloudflare KV (binding: UPLOADS)
 // with a 1-day TTL so nothing lingers.
@@ -76,6 +77,27 @@ export async function onRequestPost(context) {
   if (!context.env.UPLOADS) return json({ error: "Editor not set up yet. Tell Muse." }, 500);
   if (!(await isAdmin(context))) return json({ error: "Please login again." }, 401);
 
+  // Fast path: binary body, ids in query string. No base64 overhead.
+  const contentType = context.request.headers.get("Content-Type") || "";
+  if (contentType.indexOf("application/octet-stream") !== -1) {
+    const url = new URL(context.request.url);
+    const uploadId = url.searchParams.get("id") || "";
+    const index = Number(url.searchParams.get("index"));
+    const total = Number(url.searchParams.get("total"));
+    if (!validId(uploadId) || !validIndex(index, total)) {
+      return json({ error: "That upload piece look wrong. Try again." }, 400);
+    }
+    const bytes = await context.request.arrayBuffer();
+    if (!bytes.byteLength || bytes.byteLength > 12 * 1024 * 1024) {
+      return json({ error: "That upload piece look wrong. Try again." }, 400);
+    }
+    await context.env.UPLOADS.put("up/" + uploadId + "/" + index, bytes, {
+      expirationTtl: 86400,
+    });
+    return json({ ok: true });
+  }
+
+  // Backward-compatible JSON base64 path for older editor versions.
   let body;
   try {
     body = await context.request.json();
