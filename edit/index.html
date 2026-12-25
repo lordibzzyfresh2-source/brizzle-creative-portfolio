@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Brizzle Creative — Edit my portfolio</title>
+<style>
+:root{--bg:#0a0a08;--panel:#17150f;--panel2:#1e1b12;--gold:#c9a24b;--gold2:#e8c97a;--cream:#f2ede3;--muted:#a79e8d;--line:#2e2a1e;--bad:#e07a5f;--good:#9bc53d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--cream);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 120px}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:600;font-size:1.7rem;margin:6px 0 2px}
+h2{font-family:Georgia,"Times New Roman",serif;font-weight:600;font-size:1.25rem;margin:0 0 12px;color:var(--gold2)}
+.sub{color:var(--muted);margin:0 0 20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 18px}
+label{display:block;font-size:.82rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+label:first-child{margin-top:0}
+input[type=text],input[type=password],input[type=email],textarea,select{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--cream);padding:12px;font-size:1rem;font-family:inherit}
+textarea{min-height:76px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-offset:1px}
+.btn{display:inline-block;background:var(--gold);color:#141005;border:0;border-radius:999px;padding:13px 26px;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn-ghost{background:transparent;color:var(--gold2);border:1px solid var(--gold)}
+.msg{border-radius:10px;padding:12px 14px;margin:14px 0;display:none}
+.msg.show{display:block}
+.msg.err{background:#2a1712;color:#f0b8a6;border:1px solid var(--bad)}
+.msg.ok{background:#1a2410;color:#cfe8a8;border:1px solid var(--good)}
+.msg.info{background:var(--panel2);color:var(--cream);border:1px solid var(--line)}
+.work{display:flex;gap:14px}
+.work img.poster{width:74px;height:132px;object-fit:cover;border-radius:8px;background:var(--panel2);flex:0 0 auto}
+.work .fields{flex:1;min-width:0}
+.filebtn{display:inline-block;margin-top:10px;background:transparent;color:var(--gold2);border:1px dashed var(--gold);border-radius:999px;padding:9px 18px;font-weight:700;cursor:pointer;font-size:.92rem}
+input[type=file]{display:none}
+.status{font-size:.88rem;color:var(--muted);margin-top:8px;min-height:1.2em}
+.status.bad{color:var(--bad)}
+.status.good{color:var(--good)}
+.check{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:.95rem;text-transform:none;letter-spacing:0;color:var(--cream);font-weight:600}
+.check input{width:20px;height:20px;accent-color:var(--gold)}
+.photo-row{display:flex;gap:14px;align-items:center}
+.photo-row img{width:74px;height:96px;object-fit:cover;border-radius:8px;background:var(--panel2)}
+.savebar{position:fixed;left:0;right:0;bottom:0;background:rgba(10,10,8,.94);border-top:1px solid var(--line);padding:14px 16px calc(14px + env(safe-area-inset-bottom))}
+.savebar .inner{max-width:760px;margin:0 auto;display:flex;gap:12px;align-items:center}
+.savebar .btn{flex:1;padding:16px;font-size:1.05rem}
+#saveMsg{flex:1;font-size:.9rem;color:var(--muted)}
+.hidden{display:none!important}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.small{font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="toprow">
+    <div>
+      <h1>Edit my portfolio</h1>
+      <p class="sub">Brizzle Creative — change video, text and photo yourself.</p>
+    </div>
+    <button id="logoutBtn" class="btn btn-ghost hidden" type="button">Log out</button>
+  </div>
+
+  <!-- Login -->
+  <section id="loginCard" class="card">
+    <h2>Enter your password</h2>
+    <label for="password">Password</label>
+    <input type="password" id="password" autocomplete="current-password" placeholder="Your password">
+    <div id="loginMsg" class="msg err" role="alert"></div>
+    <p style="margin:18px 0 0"><button id="loginBtn" class="btn" type="button">Login</button></p>
+  </section>
+
+  <!-- Editor -->
+  <div id="editor" class="hidden">
+    <section class="card">
+      <h2>Your photo</h2>
+      <div class="photo-row">
+        <img id="photoPreview" alt="Your photo">
+        <div>
+          <label class="filebtn" for="photoFile">Change my photo</label>
+          <input type="file" id="photoFile" accept="image/*">
+          <div id="photoStatus" class="status"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Your text</h2>
+      <div id="settingsFields"></div>
+    </section>
+
+    <h2 style="margin:26px 0 12px">Your videos</h2>
+    <p class="sub">Change title, write-up or the video itself. Any size video dey okay — big one go shrink by itself for here, no wahala.</p>
+    <div id="workList"></div>
+  </div>
+</div>
+
+<div id="saveBar" class="savebar hidden">
+  <div class="inner">
+    <div id="saveMsg">When you finish, press Save.</div>
+    <button id="saveBtn" class="btn" type="button">Save / Publish</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+var AS_IS_MAX_BYTES = 18 * 1024 * 1024; // small mp4/webm upload as-is; anything bigger shrinks automatically
+var TARGET_BYTES = 18 * 1024 * 1024;
+var shrinking = 0; // videos currently auto-shrinking; Save waits for them
+var shrinkTokens = {};
+var CATEGORIES = ["AI Ads", "Brand", "Short-Form", "Football", "Wedding"];
+var SETTING_FIELDS = [
+  ["headline", "Your name (big heading)", false],
+  ["availability", "Availability line", false],
+  ["offer", "What you do (main write-up)", true],
+  ["name_line", "Location line", false],
+  ["about_heading", "About heading", false],
+  ["about", "About you", true],
+  ["whatsapp", "WhatsApp number", false],
+  ["email", "Email", false],
+  ["instagram", "Instagram", false],
+  ["x", "X (Twitter)", false],
+  ["tiktok", "TikTok", false]
+];
+
+var content = null;
+// Pending uploads: key -> {path, blob} ; work items keyed by index, photo key "photo".
+var pendingFiles = {};
+var pendingPhotoPath = null;
+
+function $(id) { return document.getElementById(id); }
+function showMsg(el, text, kind) {
+  el.textContent = text;
+  el.className = "msg show " + (kind || "info");
+}
+function slugify(text) {
+  return String(text || "video").toLowerCase()
+    .replace(/[’']/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 48) || "video";
+}
+function extOf(name) {
+  var dot = String(name || "").lastIndexOf(".");
+  return dot > 0 ? name.slice(dot + 1).toLowerCase().replace(/[^a-z0-9]/g, "") : "";
+}
+
+// ---------- Login ----------
+function tryLogin() {
+  var password = $("password").value;
+  if (!password) { showMsg($("loginMsg"), "Type your password first.", "err"); return; }
+  $("loginBtn").disabled = true;
+  fetch("/api/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password: password })
+  }).then(function (r) {
+    return r.json().catch(function () { return {}; }).then(function (data) {
+      if (!r.ok) throw new Error(data.error || "Wrong password");
+      $("password").value = "";
+      openEditor();
+    });
+  }).catch(function (err) {
+    showMsg($("loginMsg"), err.message || "Wrong password", "err");
+  }).then(function () { $("loginBtn").disabled = false; });
+}
+$("loginBtn").addEventListener("click", tryLogin);
+$("password").addEventListener("keydown", function (e) { if (e.key === "Enter") tryLogin(); });
+$("logoutBtn").addEventListener("click", function () {
+  fetch("/api/login", { method: "DELETE" }).then(function () { location.reload(); });
+});
+
+// If the 30-day login cookie is still valid, skip straight to the editor.
+fetch("/api/login").then(function (r) { if (r.ok) openEditor(); }).catch(function () {});
+
+function openEditor() {
+  $("loginCard").classList.add("hidden");
+  $("logoutBtn").classList.remove("hidden");
+  fetch("/content.json?ts=" + Date.now())
+    .then(function (r) { if (!r.ok) throw new Error("load"); return r.json(); })
+    .then(function (data) {
+      content = data;
+      buildEditor();
+      $("editor").classList.remove("hidden");
+      $("saveBar").classList.remove("hidden");
+    })
+    .catch(function () {
+      $("loginCard").classList.remove("hidden");
+      showMsg($("loginMsg"), "Could not load your portfolio. Check network and refresh.", "err");
+    });
+}
+
+// ---------- Build editor ----------
+function buildEditor() {
+  var s = content.settings || {};
+  if (s.photo) $("photoPreview").src = s.photo;
+
+  var box = $("settingsFields");
+  box.innerHTML = "";
+  SETTING_FIELDS.forEach(function (f) {
+    var key = f[0], label = f[1], big = f[2];
+    var lab = document.createElement("label");
+    lab.textContent = label;
+    lab.htmlFor = "set-" + key;
+    box.appendChild(lab);
+    var input = document.createElement(big ? "textarea" : "input");
+    if (!big) input.type = "text";
+    input.id = "set-" + key;
+    input.value = s[key] || "";
+    box.appendChild(input);
+  });
+
+  var list = $("workList");
+  list.innerHTML = "";
+  (content.work || []).forEach(function (item, i) {
+    list.appendChild(buildWorkCard(item, i));
+  });
+}
+
+function buildWorkCard(item, i) {
+  var card = document.createElement("section");
+  card.className = "card";
+  var row = document.createElement("div");
+  row.className = "work";
+
+  var img = document.createElement("img");
+  img.className = "poster";
+  img.alt = "";
+  img.loading = "lazy";
+  if (item.poster) img.src = item.poster;
+  row.appendChild(img);
+
+  var fields = document.createElement("div");
+  fields.className = "fields";
+
+  function addField(labelText, el) {
+    var lab = document.createElement("label");
+    lab.textContent = labelText;
+    fields.appendChild(lab);
+    fields.appendChild(el);
+    return el;
+  }
+
+  var title = document.createElement("input");
+  title.type = "text"; title.id = "work-title-" + i; title.value = item.title || "";
+  addField("Title", title);
+
+  var desc = document.createElement("textarea");
+  desc.id = "work-desc-" + i; desc.value = item.description || "";
+  addField("Write-up under video", desc);
+
+  var tag = document.createElement("input");
+  tag.type = "text"; tag.id = "work-tag-" + i; tag.value = item.tag || "";
+  addField("Small tag on video", tag);
+
+  var cat = document.createElement("select");
+  cat.id = "work-cat-" + i;
+  var cats = CATEGORIES.slice();
+  if (item.category && cats.indexOf(item.category) === -1) cats.push(item.category);
+  cats.forEach(function (c) {
+    var opt = document.createElement("option");
+    opt.value = c; opt.textContent = c;
+    if (c === item.category) opt.selected = true;
+    cat.appendChild(opt);
+  });
+  addField("Batch / category", cat);
+
+  var checkLabel = document.createElement("label");
+  checkLabel.className = "check";
+  var check = document.createElement("input");
+  check.type = "checkbox"; check.id = "work-visible-" + i;
+  check.checked = item.visible !== false;
+  checkLabel.appendChild(check);
+  checkLabel.appendChild(document.createTextNode("Show this video on my site"));
+  fields.appendChild(checkLabel);
+
+  var fileLabel = document.createElement("label");
+  fileLabel.className = "filebtn";
+  fileLabel.htmlFor = "work-file-" + i;
+  fileLabel.textContent = "Change video";
+  fields.appendChild(fileLabel);
+
+  var file = document.createElement("input");
+  file.type = "file"; file.id = "work-file-" + i; file.accept = "video/*";
+  fields.appendChild(file);
+
+  var status = document.createElement("div");
+  status.className = "status"; status.id = "work-status-" + i;
+  fields.appendChild(status);
+
+  file.addEventListener("change", function () {
+    if (file.files && file.files[0]) onVideoChosen(i, file.files[0], img, status);
+  });
+
+  row.appendChild(fields);
+  card.appendChild(row);
+  return card;
+}
+
+// ---------- Video + poster ----------
+// Any size video is welcome. Small MP4/WebM uploads as-is; big files and
+// MOVs shrink automatically in the browser before upload. No size errors.
+function computeVideoBitrate(durationSeconds) {
+  var audio = 128000;
+  if (!durationSeconds || !isFinite(durationSeconds) || durationSeconds <= 0) return 1500000;
+  var bps = (TARGET_BYTES * 8) / durationSeconds - audio;
+  // Floor is low so even a 5-minute video still lands near the target size;
+  // canvas also scales down at low bitrates (see shrinkVideo).
+  return Math.round(Math.max(250000, Math.min(2500000, bps)));
+}
+
+function onVideoChosen(i, file, posterImg, status) {
+  status.className = "status";
+  var ext = extOf(file.name);
+  var isWebReady = (ext === "mp4" || ext === "webm") && file.size <= AS_IS_MAX_BYTES;
+  var token = (shrinkTokens[i] = (shrinkTokens[i] || 0) + 1);
+  if (isWebReady) {
+    acceptVideo(i, file, ext, posterImg, status, token, null);
+    return;
+  }
+  // Create/resume AudioContext now, inside the file-picker user gesture,
+  // so audio routing is allowed later.
+  var audioCtx = null;
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) { audioCtx = new AC(); if (audioCtx.resume) audioCtx.resume(); }
+  } catch (e) { audioCtx = null; }
+  shrinking++;
+  updateSaveEnabled();
+  status.textContent = "Shrinking your video small… e go take about as long as the video. No close this page.";
+  shrinkVideo(file, audioCtx, function (pct) {
+    if (shrinkTokens[i] !== token) return;
+    status.textContent = "Shrinking your video small… " + pct + "% — e go take about as long as the video. No close this page.";
+  }).then(function (result) {
+    shrinking--;
+    updateSaveEnabled();
+    if (shrinkTokens[i] !== token) return;
+    acceptVideo(i, result.blob, result.ext, posterImg, status, token, result.posterBlob);
+    status.textContent = "Done shrinking (" + (result.blob.size / 1048576).toFixed(1) + " MB). New video ready — press Save when you finish.";
+  }).catch(function () {
+    shrinking--;
+    updateSaveEnabled();
+    if (shrinkTokens[i] !== token) return;
+    status.className = "status bad";
+    status.textContent = "This video format no gree for browser. Send am to Muse, e go shrink am for you.";
+  });
+}
+
+function updateSaveEnabled() {
+  var btn = $("saveBtn");
+  if (btn) btn.disabled = shrinking > 0;
+  if (shrinking > 0) $("saveMsg").textContent = "Wait make the video finish shrinking first…";
+}
+
+function acceptVideo(i, blob, ext, posterImg, status, token, posterBlob) {
+  var title = $("work-title-" + i).value;
+  var stamp = Date.now();
+  var videoPath = "media/" + slugify(title) + "-" + stamp + "." + ext;
+  var posterPath = "posters/" + slugify(title) + "-" + stamp + ".jpg";
+  pendingFiles["work-video-" + i] = { path: videoPath, blob: blob, kind: "video", index: i };
+  if (!status.textContent || status.textContent.indexOf("Shrinking") === 0) {
+    status.textContent = "New video ready (" + (blob.size / 1048576).toFixed(1) + " MB). Press Save when you finish.";
+  }
+  function usePoster(pb) {
+    if (shrinkTokens[i] !== token) return;
+    if (pb) {
+      pendingFiles["work-poster-" + i] = { path: posterPath, blob: pb, kind: "poster", index: i };
+      posterImg.src = URL.createObjectURL(pb);
+    } else {
+      delete pendingFiles["work-poster-" + i];
+    }
+  }
+  if (posterBlob) usePoster(posterBlob);
+  else capturePoster(blob).then(usePoster);
+}
+
+// Re-encode in-browser: play the file once, draw it to a canvas capped at
+// 720x1280, record canvas + audio with MediaRecorder at a bitrate sized to
+// land near TARGET_BYTES. Resolves {blob, ext, posterBlob}.
+function shrinkVideo(file, audioCtx, onProgress) {
+  return new Promise(function (resolve, reject) {
+    if (typeof MediaRecorder === "undefined") { reject(new Error("no-recorder")); return; }
+    var url = URL.createObjectURL(file);
+    var video = document.createElement("video");
+    video.playsInline = true;
+    video.preload = "auto";
+    var settled = false;
+    var wakeLock = null;
+    function cleanup() {
+      try { video.pause(); } catch (e) {}
+      video.removeAttribute("src");
+      URL.revokeObjectURL(url);
+      if (wakeLock && wakeLock.release) wakeLock.release().catch(function () {});
+      if (audioCtx && audioCtx.close) audioCtx.close().catch(function () {});
+    }
+    function fail(err) { if (!settled) { settled = true; cleanup(); reject(err || new Error("shrink-failed")); } }
+    function done(result) { if (!settled) { settled = true; cleanup(); resolve(result); } }
+    if (navigator.wakeLock && navigator.wakeLock.request) {
+      navigator.wakeLock.request("screen").then(function (wl) { wakeLock = wl; }).catch(function () {});
+    }
+    var loadTimer = setTimeout(function () { fail(new Error("decode-timeout")); }, 30000);
+    video.onerror = function () { clearTimeout(loadTimer); fail(new Error("decode")); };
+    video.onloadedmetadata = function () {
+      clearTimeout(loadTimer);
+      var vw = video.videoWidth, vh = video.videoHeight;
+      if (!vw || !vh) { fail(new Error("no-video-track")); return; }
+      var duration = video.duration;
+      var vBps = computeVideoBitrate(duration);
+      // At low bitrates (long videos) a smaller canvas looks cleaner.
+      var maxW = vBps < 700000 ? 540 : 720;
+      var maxH = vBps < 700000 ? 960 : 1280;
+      var scale = Math.min(1, maxW / vw, maxH / vh);
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.max(2, Math.round(vw * scale / 2) * 2);
+      canvas.height = Math.max(2, Math.round(vh * scale / 2) * 2);
+      var ctx2d = canvas.getContext("2d");
+      if (!canvas.captureStream) { fail(new Error("no-capture")); return; }
+      var stream = canvas.captureStream(30);
+      // Audio: route element -> stream destination only (not speakers),
+      // so the user hears nothing while it shrinks.
+      var hasAudio = false;
+      if (audioCtx) {
+        try {
+          var src = audioCtx.createMediaElementSource(video);
+          var dest = audioCtx.createMediaStreamDestination();
+          src.connect(dest);
+          dest.stream.getAudioTracks().forEach(function (t) { stream.addTrack(t); });
+          hasAudio = true;
+        } catch (e) { hasAudio = false; }
+      }
+      var mimeCandidates = [
+        'video/mp4;codecs="avc1.640028,mp4a.40.2"',
+        'video/mp4;codecs="avc1.42E01E,mp4a.40.2"',
+        "video/mp4",
+        "video/webm;codecs=vp9,opus",
+        "video/webm;codecs=vp8,opus",
+        "video/webm"
+      ];
+      var mime = "";
+      for (var m = 0; m < mimeCandidates.length; m++) {
+        if (MediaRecorder.isTypeSupported(mimeCandidates[m])) { mime = mimeCandidates[m]; break; }
+      }
+      var recorder;
+      try {
+        recorder = new MediaRecorder(stream, {
+          mimeType: mime || undefined,
+          videoBitsPerSecond: vBps,
+          audioBitsPerSecond: 128000
+        });
+      } catch (e) { fail(e); return; }
+      var outExt = (recorder.mimeType || mime).indexOf("mp4") !== -1 ? "mp4" : "webm";
+      var chunks = [];
+      recorder.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+      var posterBlob = null, posterTaken = false;
+      var rafId = null, progressTimer = null, safetyTimer = null;
+      function draw() {
+        try { ctx2d.drawImage(video, 0, 0, canvas.width, canvas.height); } catch (e) {}
+        if (!posterTaken && video.currentTime >= Math.min(1, (duration || 2) / 2)) {
+          posterTaken = true;
+          canvas.toBlob(function (b) { posterBlob = b; }, "image/jpeg", 0.82);
+        }
+        if (!video.ended && !settled) rafId = requestAnimationFrame(draw);
+      }
+      recorder.onstop = function () {
+        if (rafId) cancelAnimationFrame(rafId);
+        if (progressTimer) clearInterval(progressTimer);
+        if (safetyTimer) clearTimeout(safetyTimer);
+        var blob = new Blob(chunks, { type: recorder.mimeType || (outExt === "mp4" ? "video/mp4" : "video/webm") });
+        if (!blob.size) { fail(new Error("empty-output")); return; }
+        // Give the poster toBlob a beat to land.
+        setTimeout(function () { done({ blob: blob, ext: outExt, posterBlob: posterBlob }); }, 60);
+      };
+      recorder.onerror = function () { fail(new Error("recorder")); };
+      video.onended = function () {
+        if (onProgress) onProgress(100);
+        if (recorder.state !== "inactive") recorder.stop();
+      };
+      if (isFinite(duration) && duration > 0) {
+        safetyTimer = setTimeout(function () {
+          if (recorder.state !== "inactive") recorder.stop();
+        }, (duration + 20) * 1000);
+        progressTimer = setInterval(function () {
+          if (onProgress && duration) onProgress(Math.min(99, Math.floor(video.currentTime / duration * 100)));
+        }, 300);
+      }
+      video.muted = !hasAudio;
+      recorder.start(1000);
+      draw();
+      var playPromise = video.play();
+      if (playPromise && playPromise.catch) {
+        playPromise.catch(function () {
+          // Autoplay-with-sound blocked: retry muted, video-only.
+          video.muted = true;
+          video.play().catch(function () { fail(new Error("play-blocked")); });
+        });
+      }
+    };
+    video.src = url;
+  });
+}
+
+function capturePoster(file) {
+  return new Promise(function (resolve) {
+    var url = URL.createObjectURL(file);
+    var video = document.createElement("video");
+    var done = false;
+    function finish(blob) {
+      if (done) return;
+      done = true;
+      URL.revokeObjectURL(url);
+      resolve(blob);
+    }
+    var timer = setTimeout(function () { finish(null); }, 12000);
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = "metadata";
+    video.onloadedmetadata = function () {
+      var t = Math.min(1, (video.duration || 2) / 2);
+      try { video.currentTime = t; } catch (e) { clearTimeout(timer); finish(null); }
+    };
+    video.onseeked = function () {
+      try {
+        var w = video.videoWidth || 720;
+        var h = video.videoHeight || 1280;
+        var scale = Math.min(1, 720 / w);
+        var canvas = document.createElement("canvas");
+        canvas.width = Math.round(w * scale);
+        canvas.height = Math.round(h * scale);
+        canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob(function (blob) { clearTimeout(timer); finish(blob); }, "image/jpeg", 0.82);
+      } catch (e) { clearTimeout(timer); finish(null); }
+    };
+    video.onerror = function () { clearTimeout(timer); finish(null); };
+    video.src = url;
+  });
+}
+
+// ---------- Photo ----------
+$("photoFile").addEventListener("change", function () {
+  var file = this.files && this.files[0];
+  if (!file) return;
+  var status = $("photoStatus");
+  status.className = "status";
+  status.textContent = "Preparing your photo…";
+  resizePhoto(file).then(function (blob) {
+    if (!blob) {
+      status.className = "status bad";
+      status.textContent = "That photo no open. Try another photo.";
+      return;
+    }
+    pendingPhotoPath = "media/photo-" + Date.now() + ".jpg";
+    pendingFiles["photo"] = { path: pendingPhotoPath, blob: blob, kind: "photo" };
+    $("photoPreview").src = URL.createObjectURL(blob);
+    status.className = "status good";
+    status.textContent = "New photo ready. Press Save when you finish.";
+  });
+});
+
+function resizePhoto(file) {
+  return new Promise(function (resolve) {
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var scale = Math.min(1, 1200 / img.naturalWidth);
+        var canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.naturalWidth * scale);
+        canvas.height = Math.round(img.naturalHeight * scale);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob(function (blob) { URL.revokeObjectURL(url); resolve(blob); }, "image/jpeg", 0.85);
+      } catch (e) { URL.revokeObjectURL(url); resolve(null); }
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); resolve(null); };
+    img.src = url;
+  });
+}
+
+// ---------- Save ----------
+function blobToBase64(blob) {
+  return new Promise(function (resolve, reject) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var result = String(reader.result || "");
+      resolve(result.slice(result.indexOf(",") + 1));
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+function collectContent() {
+  var out = JSON.parse(JSON.stringify(content));
+  SETTING_FIELDS.forEach(function (f) {
+    var el = $("set-" + f[0]);
+    if (el) out.settings[f[0]] = el.value.trim();
+  });
+  if (pendingPhotoPath) out.settings.photo = "/" + pendingPhotoPath;
+  out.work.forEach(function (item, i) {
+    item.title = $("work-title-" + i).value.trim() || item.title;
+    item.description = $("work-desc-" + i).value.trim();
+    item.tag = $("work-tag-" + i).value.trim();
+    item.category = $("work-cat-" + i).value;
+    item.visible = $("work-visible-" + i).checked;
+    var v = pendingFiles["work-video-" + i];
+    if (v) item.video = "/" + v.path;
+    var p = pendingFiles["work-poster-" + i];
+    if (p) item.poster = "/" + p.path;
+  });
+  return out;
+}
+
+function postSave(payload) {
+  return fetch("/api/save", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  }).then(function (r) {
+    return r.json().catch(function () { return {}; }).then(function (data) {
+      if (!r.ok) throw new Error(data.error || "Save failed. Try again.");
+      return data;
+    });
+  });
+}
+
+$("saveBtn").addEventListener("click", function () {
+  var btn = $("saveBtn");
+  var msg = $("saveMsg");
+  btn.disabled = true;
+  msg.textContent = "Saving… no close this page.";
+  var keys = Object.keys(pendingFiles);
+  var chain = Promise.resolve();
+  // Upload files one by one (each request stays as small as possible),
+  // then send the updated content last.
+  keys.forEach(function (key, n) {
+    chain = chain.then(function () {
+      msg.textContent = "Uploading file " + (n + 1) + " of " + keys.length + "…";
+      return blobToBase64(pendingFiles[key].blob).then(function (base64) {
+        return postSave({ files: [{ path: pendingFiles[key].path, base64: base64 }] });
+      });
+    });
+  });
+  chain.then(function () {
+    msg.textContent = "Publishing your changes…";
+    return postSave({ content: collectContent(), files: [] });
+  }).then(function () {
+    pendingFiles = {};
+    pendingPhotoPath = null;
+    msg.textContent = "Saved! Your site go update in 1-2 minutes.";
+    btn.disabled = false;
+  }).catch(function (err) {
+    msg.textContent = (err && err.message) || "Save failed. Check network and try again.";
+    btn.disabled = false;
+  });
+});
+</script>
+</body>
+</html>
