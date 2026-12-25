@@ -50,6 +50,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(10,10,8,.95);border-bott
 .badge{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:999px;padding:7px 16px;font-size:.72rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--cream)}
 .badge::before{content:'';width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.18)}
 h1{font-family:var(--serif);font-weight:600;font-size:clamp(3.4rem,7.5vw,6.2rem);line-height:1.02;letter-spacing:.01em;margin:26px 0 20px;text-transform:uppercase}
+.strategist{display:none}
 .role-line{font-family:var(--serif);color:var(--gold);font-size:clamp(1.05rem,2vw,1.35rem);line-height:1.45;max-width:36rem}
 .claim{font-weight:800;color:var(--cream);margin:22px 0 12px;font-size:1.02rem}
 .hero p.lead{color:var(--muted);font-size:1rem;max-width:36rem}
@@ -159,55 +160,96 @@ footer a:hover{color:var(--gold2)}
  .services{grid-template-columns:repeat(2,1fr)}
 }
 @media(max-width:680px){
- .wrap{padding:0 16px}
- .nav{padding:11px 0;gap:12px}
- .logo .tile{width:36px;height:36px;font-size:1.2rem}
- .logo .lt b{font-size:.72rem}
- .logo .lt span{font-size:.56rem}
- .nav .btn{padding:10px 13px;font-size:.66rem}
- .hero{padding:30px 0 34px}
- .hero-grid{grid-template-columns:minmax(0,1.3fr) minmax(104px,.7fr);gap:18px;align-items:start}
- .badge{font-size:.56rem;padding:5px 10px;letter-spacing:.14em}
- h1{font-size:2.15rem;margin:16px 0 12px}
- .role-line{font-size:.92rem}
- .claim{font-size:.84rem;margin:14px 0 9px}
- .hero p.lead{font-size:.84rem;line-height:1.55}
- .cta{gap:9px;margin-top:18px}
- .cta .btn{padding:10px 14px;font-size:.8rem}
- .hero .who{font-size:.74rem;margin-top:14px}
- .photo-frame{margin-right:22px;width:100%}
- .photo-frame::before{transform:translate(10px,-10px)}
- .photo-frame .vcaption{right:-24px;font-size:.54rem;letter-spacing:.34em}
- .stats{grid-template-columns:repeat(2,1fr);gap:22px 18px;margin-top:38px}
- .stat b{font-size:1.4rem}
- section{padding:44px 0}
- h2{font-size:1.85rem}
- .work-sub{margin-top:30px}
- .filters{gap:8px}
- .filters button{padding:7px 13px;font-size:.68rem}
- .cat-section{padding:30px 0 4px;margin-top:30px}
- .cat-head{margin-bottom:18px;gap:6px 16px}
- .cat-head h3{font-size:1.4rem}
- .cat-head p{font-size:.82rem}
- .grid{gap:16px 8px}
- .grid.cols3,.grid.cols4,.grid.cols1{grid-template-columns:repeat(3,1fr)}
- .thumb .tag{top:6px;left:6px;font-size:.48rem;padding:3px 6px;letter-spacing:.1em}
- .thumb .ratio{top:6px;right:6px;font-size:.54rem}
- .thumb .sound{left:6px;bottom:7px;font-size:.48rem;letter-spacing:.16em}
- .thumb .play{right:6px;bottom:6px;width:30px;height:30px}
- .thumb .play::after{border-left-width:9px;border-top-width:5px;border-bottom-width:5px}
- .card-body{padding:8px 1px 10px}
- .card-body h4{font-size:.78rem;line-height:1.25}
- .card-body p{display:none}
- .services{grid-template-columns:1fr;gap:12px;margin-top:26px}
- .svc{padding:20px}
- .tools span{padding:7px 13px;font-size:.8rem}
- .about-grid{grid-template-columns:1fr;gap:8px}
- .about-copy p:first-child{margin-top:26px}
- .process{grid-template-columns:1fr;gap:24px;margin-top:28px}
- .contact-grid{grid-template-columns:1fr;gap:36px;margin-top:34px}
- .contact-list li{grid-template-columns:118px 1fr;gap:12px;padding:14px 0}
- .project-panel{padding:24px 20px}
+ /* Canva mobile = desktop design scaled down cleanly: same positions, small sizes */
+ .wrap{padding:0 14px}
+ .nav{padding:9px 0;gap:8px;flex-wrap:nowrap}
+ .logo{gap:6px}
+ .logo .tile{width:19px;height:19px;border-radius:50%;font-size:.62rem}
+ .logo .lt b{font-size:.38rem;letter-spacing:.12em;white-space:nowrap}
+ .logo .lt span{font-size:.3rem;letter-spacing:.16em;white-space:nowrap}
+ .navlinks{display:flex;gap:6px;font-size:.36rem;letter-spacing:.06em;flex-shrink:1;min-width:0}
+ .nav .btn{padding:4px 7px;font-size:.38rem;letter-spacing:.04em;border-radius:999px;white-space:nowrap}
+ .hero{padding:20px 0 26px}
+ .hero-grid{grid-template-columns:minmax(0,60%) minmax(0,37%);gap:3%;align-items:start}
+ .badge{border:none;border-radius:0;padding:0;font-size:.44rem;letter-spacing:.12em;gap:6px;white-space:nowrap}
+ .badge::before{width:5px;height:5px;background:var(--gold);box-shadow:none;flex-shrink:0}
+ h1{font-size:2.55rem;line-height:1.02;margin:12px 0 5px}
+ .strategist{display:block;font-family:var(--serif);font-style:italic;font-size:.62rem;letter-spacing:.14em;color:var(--cream);margin-bottom:7px}
+ .role-line{font-size:.74rem;line-height:1.4}
+ .claim{font-size:.62rem;margin:10px 0 6px;line-height:1.45}
+ .hero p.lead{font-size:.62rem;line-height:1.55}
+ .cta{flex-wrap:nowrap;gap:6px;margin-top:12px}
+ .cta .btn{padding:6px 11px;font-size:.58rem;border-radius:999px;white-space:nowrap}
+ .hero .who{font-size:.5rem;margin-top:9px;line-height:1.5}
+ .photo-frame{margin:30px 0 0;width:100%;justify-self:stretch}
+ .photo-frame::before{display:none}
+ .photo-frame img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:center top}
+ .photo-frame .vcaption{display:none}
+ .stats{grid-template-columns:repeat(4,1fr);gap:12px;margin-top:34px}
+ .stat{padding-top:9px}
+ .stat b{font-size:.88rem;white-space:nowrap}
+ .stat span{font-size:.42rem;letter-spacing:.1em;margin-top:4px;line-height:1.4}
+ section{padding:34px 0}
+ .kicker{font-size:.52rem;letter-spacing:.24em}
+ h2{font-size:1.55rem;margin:8px 0 10px}
+ .sub{font-size:.62rem;line-height:1.55}
+ #work .wrap{position:relative}
+ #work h2{max-width:64%}
+ #work .sub{max-width:62%}
+ .work-sub{position:absolute;right:14px;top:64px;width:31%;margin-top:0}
+ .work-sub h3{font-size:.82rem;line-height:1.25}
+ .work-sub .note{font-size:.52rem;line-height:1.45;margin-top:5px}
+ .gold-rule{margin:12px 0 8px}
+ .browse{font-size:.44rem;letter-spacing:.18em;white-space:nowrap}
+ .filters{flex-wrap:nowrap;gap:5px;margin:46px 0 4px}
+ .filters button{padding:5px 7px;font-size:.46rem;letter-spacing:.04em;white-space:nowrap}
+ .cat-section{padding:26px 0 2px;margin-top:26px}
+ .cat-head{margin-bottom:14px;gap:3px 14px}
+ .cat-head h3{font-size:1.08rem}
+ .cat-head p{font-size:.58rem}
+ .grid{gap:15px 7px}
+ .grid.cols3{grid-template-columns:repeat(3,1fr)}
+ .grid.cols4,.grid.cols1{grid-template-columns:repeat(4,1fr)}
+ .thumb .tag{top:5px;left:5px;font-size:.4rem;padding:2px 5px;letter-spacing:.08em}
+ .thumb .ratio{top:5px;right:5px;font-size:.46rem}
+ .thumb .sound{left:50%;transform:translateX(-50%);bottom:6px;font-size:.42rem;letter-spacing:.18em;white-space:nowrap}
+ .thumb .play{right:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;background:rgba(10,10,8,.55);border:none}
+ .thumb .play::after{border-left:11px solid #fff;border-top-width:6px;border-bottom-width:6px}
+ .card-body{padding:7px 1px 9px}
+ .card-body h4{font-size:.64rem;line-height:1.3}
+ .card-body p{display:block;font-size:.5rem;line-height:1.4;margin-top:3px}
+ .services{grid-template-columns:repeat(3,1fr);gap:7px;margin-top:22px}
+ .svc{padding:11px 9px}
+ .svc .num{font-size:.6rem}
+ .svc h3{font-size:.74rem;margin:6px 0 5px;line-height:1.3}
+ .svc p{font-size:.52rem;line-height:1.45}
+ .tools{gap:5px;margin-top:18px}
+ .tools span{padding:4px 9px;font-size:.56rem}
+ .tools span i{font-size:.42rem;letter-spacing:.1em;margin-right:4px}
+ .about-grid{grid-template-columns:1fr 1fr;gap:16px}
+ .proof{margin-top:14px}
+ .proof li{padding:8px 0 8px 15px;font-size:.55rem;line-height:1.5}
+ .proof li::before{top:9px;left:0;font-size:.44rem}
+ .about-copy p{font-size:.56rem;line-height:1.5;margin-bottom:10px}
+ .about-copy p:first-child{margin-top:-64px}
+ .process{grid-template-columns:repeat(3,1fr);gap:18px 10px;margin-top:24px}
+ .process li{padding-top:9px}
+ .process .n{font-size:.62rem}
+ .process b{font-size:.74rem;margin:5px 0 4px}
+ .process span{font-size:.52rem;line-height:1.45}
+ .contact h2{font-size:1.72rem}
+ .contact-grid{grid-template-columns:1fr 1fr;gap:15px;margin-top:26px}
+ .contact-list li{display:block;padding:7px 0}
+ .contact-list .lab{display:block;font-size:.44rem;letter-spacing:.16em;margin-bottom:2px}
+ .contact-list a,.contact-list .val{font-size:.58rem}
+ .project-panel{padding:13px 12px}
+ .project-panel h3{font-size:.88rem;margin-bottom:8px}
+ .project-panel label{font-size:.44rem;letter-spacing:.14em;margin:10px 0 4px}
+ .project-panel input,.project-panel select,.project-panel textarea{font-size:.6rem;padding:6px 7px}
+ .project-panel textarea{min-height:46px}
+ .project-panel .btn{margin-top:13px;padding:7px 10px;font-size:.56rem;border-radius:999px}
+ .project-panel .note{font-size:.48rem;margin-top:8px;line-height:1.45}
+ footer{padding:18px 0 22px;font-size:.54rem}
 }
 </style>
 </head>
@@ -232,6 +274,7 @@ footer a:hover{color:var(--gold2)}
         <div>
           <span class="badge" id="availability">AVAILABLE FOR REMOTE ROLES — WORLDWIDE</span>
           <h1 id="headline">Ibrahim<br>Idris</h1>
+          <p class="strategist">CREATIVE STRATEGIST</p>
           <p class="role-line">Video Editor | Videographer | AI Video Creator | Graphic Designer — Brizzle Creative</p>
           <p class="claim">10+ finished AI ads per week &bull; 3–5 minute VSL within 3 hours</p>
           <p class="lead" id="offer">I create realistic AI UGC ads, product ads and short-form brand videos end to end — concept, generation, voice and final edit. Real work, playing below, not promises.</p>
