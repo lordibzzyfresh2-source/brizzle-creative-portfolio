@@ -46,6 +46,10 @@ input[type=file]{display:none}
 .hidden{display:none!important}
 .toprow{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .small{font-size:.85rem;color:var(--muted)}
+.addbtn{width:100%;padding:16px;font-size:1.05rem;margin:0 0 18px}
+.removebtn{display:inline-block;margin-top:12px;background:transparent;color:var(--bad);border:1px solid var(--bad);border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer;font-size:.88rem;font-family:inherit}
+.card.newitem{border-color:var(--gold)}
+.newbadge{display:inline-block;background:var(--gold);color:#141005;border-radius:999px;padding:3px 12px;font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -88,6 +92,7 @@ input[type=file]{display:none}
 
     <h2 style="margin:26px 0 12px">Your videos</h2>
     <p class="sub">Change title, write-up or the video itself. Any size video dey okay — big one go shrink by itself for here, no wahala.</p>
+    <button id="addVideoBtn" class="btn addbtn" type="button">➕ Add new video</button>
     <div id="workList"></div>
   </div>
 </div>
@@ -121,7 +126,11 @@ var SETTING_FIELDS = [
 ];
 
 var content = null;
-// Pending uploads: key -> {path, blob} ; work items keyed by index, photo key "photo".
+// Editor work entries with stable uids, so adding/removing cards never
+// breaks pending uploads. Entry: {uid, item, isNew}.
+var workItems = [];
+var nextUid = 1;
+// Pending uploads: key -> {path, blob} ; work items keyed by uid, photo key "photo".
 var pendingFiles = {};
 var pendingPhotoPath = null;
 
@@ -209,14 +218,59 @@ function buildEditor() {
 
   var list = $("workList");
   list.innerHTML = "";
-  (content.work || []).forEach(function (item, i) {
-    list.appendChild(buildWorkCard(item, i));
+  workItems = (content.work || []).map(function (item) {
+    return { uid: nextUid++, item: item, isNew: false };
+  });
+  workItems.forEach(function (entry) {
+    list.appendChild(buildWorkCard(entry));
   });
 }
 
-function buildWorkCard(item, i) {
+// Add a blank new-video card at the top of the list. On Save it is placed
+// at the end of its category batch (see insertNewItems).
+$("addVideoBtn").addEventListener("click", function () {
+  var entry = {
+    uid: nextUid++,
+    isNew: true,
+    item: { title: "", category: "AI Ads", tag: "", description: "", video: "", poster: "", visible: true }
+  };
+  workItems.unshift(entry);
+  var card = buildWorkCard(entry);
+  var list = $("workList");
+  list.insertBefore(card, list.firstChild);
+  card.scrollIntoView({ behavior: "smooth", block: "start" });
+  var titleInput = $("work-title-" + entry.uid);
+  if (titleInput) titleInput.focus();
+});
+
+// The site renders fixed category batches in order, preserving work-array
+// order inside each batch. So a new item goes right after the last item of
+// its category; if the category is empty, it appends at the end.
+function insertNewItems(baseItems, newItems) {
+  var result = baseItems.slice();
+  newItems.forEach(function (item) {
+    var last = -1;
+    for (var i = 0; i < result.length; i++) {
+      if (result[i].category === item.category) last = i;
+    }
+    if (last === -1) result.push(item);
+    else result.splice(last + 1, 0, item);
+  });
+  return result;
+}
+
+function buildWorkCard(entry) {
+  var item = entry.item;
+  var i = entry.uid;
   var card = document.createElement("section");
-  card.className = "card";
+  card.className = "card" + (entry.isNew ? " newitem" : "");
+  card.id = "work-card-" + i;
+  if (entry.isNew) {
+    var badge = document.createElement("span");
+    badge.className = "newbadge";
+    badge.textContent = "New video";
+    card.appendChild(badge);
+  }
   var row = document.createElement("div");
   row.className = "work";
 
@@ -240,14 +294,17 @@ function buildWorkCard(item, i) {
 
   var title = document.createElement("input");
   title.type = "text"; title.id = "work-title-" + i; title.value = item.title || "";
+  title.placeholder = "Video title";
   addField("Title", title);
 
   var desc = document.createElement("textarea");
   desc.id = "work-desc-" + i; desc.value = item.description || "";
+  desc.placeholder = "Write-up under the video";
   addField("Write-up under video", desc);
 
   var tag = document.createElement("input");
   tag.type = "text"; tag.id = "work-tag-" + i; tag.value = item.tag || "";
+  tag.placeholder = "e.g. AI AD";
   addField("Small tag on video", tag);
 
   var cat = document.createElement("select");
@@ -274,7 +331,7 @@ function buildWorkCard(item, i) {
   var fileLabel = document.createElement("label");
   fileLabel.className = "filebtn";
   fileLabel.htmlFor = "work-file-" + i;
-  fileLabel.textContent = "Change video";
+  fileLabel.textContent = entry.isNew ? "Choose video" : "Change video";
   fields.appendChild(fileLabel);
 
   var file = document.createElement("input");
@@ -288,6 +345,24 @@ function buildWorkCard(item, i) {
   file.addEventListener("change", function () {
     if (file.files && file.files[0]) onVideoChosen(i, file.files[0], img, status);
   });
+
+  var removeBtn = document.createElement("button");
+  removeBtn.type = "button";
+  removeBtn.className = "removebtn";
+  removeBtn.textContent = "Remove";
+  removeBtn.addEventListener("click", function () {
+    if (!entry.isNew && !confirm("Remove this video from your portfolio?")) return;
+    // Invalidate any in-flight shrink for this card and drop its uploads.
+    shrinkTokens[i] = (shrinkTokens[i] || 0) + 1;
+    delete pendingFiles["work-video-" + i];
+    delete pendingFiles["work-poster-" + i];
+    workItems = workItems.filter(function (e) { return e.uid !== i; });
+    card.remove();
+    $("saveMsg").textContent = entry.isNew
+      ? "New video removed."
+      : "Video removed. Press Save / Publish to make am official.";
+  });
+  fields.appendChild(removeBtn);
 
   row.appendChild(fields);
   card.appendChild(row);
@@ -592,17 +667,29 @@ function collectContent() {
     if (el) out.settings[f[0]] = el.value.trim();
   });
   if (pendingPhotoPath) out.settings.photo = "/" + pendingPhotoPath;
-  out.work.forEach(function (item, i) {
-    item.title = $("work-title-" + i).value.trim() || item.title;
-    item.description = $("work-desc-" + i).value.trim();
-    item.tag = $("work-tag-" + i).value.trim();
-    item.category = $("work-cat-" + i).value;
-    item.visible = $("work-visible-" + i).checked;
+  var baseItems = [];
+  var newItems = [];
+  workItems.forEach(function (entry) {
+    var i = entry.uid;
+    var item = {
+      title: $("work-title-" + i).value.trim() || (entry.isNew ? "New Video" : entry.item.title || "New Video"),
+      category: $("work-cat-" + i).value,
+      tag: $("work-tag-" + i).value.trim(),
+      description: $("work-desc-" + i).value.trim(),
+      video: entry.item.video || "",
+      poster: entry.item.poster || "",
+      visible: $("work-visible-" + i).checked
+    };
     var v = pendingFiles["work-video-" + i];
     if (v) item.video = "/" + v.path;
     var p = pendingFiles["work-poster-" + i];
     if (p) item.poster = "/" + p.path;
+    if (entry.isNew) newItems.push(item);
+    else baseItems.push(item);
   });
+  // New items were added at the top of the editor list for convenience;
+  // in the saved content each one lands at the end of its category batch.
+  out.work = insertNewItems(baseItems, newItems);
   return out;
 }
 
@@ -622,6 +709,13 @@ function postSave(payload) {
 $("saveBtn").addEventListener("click", function () {
   var btn = $("saveBtn");
   var msg = $("saveMsg");
+  var missingVideo = workItems.some(function (entry) {
+    return entry.isNew && !pendingFiles["work-video-" + entry.uid];
+  });
+  if (missingVideo) {
+    msg.textContent = "Choose the video file for your new video first, or remove am.";
+    return;
+  }
   btn.disabled = true;
   msg.textContent = "Saving… no close this page.";
   var keys = Object.keys(pendingFiles);
@@ -636,12 +730,18 @@ $("saveBtn").addEventListener("click", function () {
       });
     });
   });
+  var savedContent = null;
   chain.then(function () {
     msg.textContent = "Publishing your changes…";
-    return postSave({ content: collectContent(), files: [] });
+    savedContent = collectContent();
+    return postSave({ content: savedContent, files: [] });
   }).then(function () {
     pendingFiles = {};
     pendingPhotoPath = null;
+    // Refresh editor state from what was just saved, so a second Save
+    // keeps new/removed items and uploaded video paths intact.
+    content = savedContent;
+    buildEditor();
     msg.textContent = "Saved! Your site go update in 1-2 minutes.";
     btn.disabled = false;
   }).catch(function (err) {
