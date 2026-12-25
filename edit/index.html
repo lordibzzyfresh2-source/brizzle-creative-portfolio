@@ -718,9 +718,11 @@ function postSave(payload) {
   });
 }
 
-// Raw server-shrink upload: file goes up in 6 MB chunks to /api/raw,
-// then /api/finalize triggers the site to shrink it in the background.
-var RAW_CHUNK_BYTES = 6 * 1024 * 1024;
+// Raw server-shrink upload: file goes up in 8 MB binary chunks to
+// /api/raw, 4 chunks at a time (no base64 overhead), then /api/finalize
+// triggers the site to shrink it in the background.
+var RAW_CHUNK_BYTES = 8 * 1024 * 1024;
+var RAW_PARALLEL = 4;
 var RAW_EXTS = ["mov", "mp4", "webm", "mkv", "avi", "m4v"];
 
 function postJson(url, payload) {
@@ -736,28 +738,49 @@ function postJson(url, payload) {
   });
 }
 
+function uploadRawChunk(file, uploadId, index, total, attempt) {
+  var slice = file.slice(index * RAW_CHUNK_BYTES, (index + 1) * RAW_CHUNK_BYTES);
+  return fetch("/api/raw?id=" + encodeURIComponent(uploadId) +
+      "&index=" + index + "&total=" + total, {
+    method: "POST",
+    headers: { "Content-Type": "application/octet-stream" },
+    body: slice
+  }).then(function (r) {
+    return r.json().catch(function () { return {}; }).then(function (data) {
+      if (!r.ok) throw new Error(data.error || "Upload failed. Try again.");
+      return data;
+    });
+  }).catch(function (err) {
+    if (attempt >= 3) throw err;
+    return new Promise(function (resolve) {
+      setTimeout(resolve, 800 * attempt);
+    }).then(function () {
+      return uploadRawChunk(file, uploadId, index, total, attempt + 1);
+    });
+  });
+}
+
 function uploadRawJob(job, onProgress) {
   var file = job.file;
   var total = Math.max(1, Math.ceil(file.size / RAW_CHUNK_BYTES));
   var uploadId = (window.crypto && crypto.randomUUID)
     ? crypto.randomUUID()
     : "up-" + Date.now() + "-" + Math.floor(Math.random() * 1e9);
-  var chain = Promise.resolve();
-  for (var index = 0; index < total; index++) {
-    (function (index) {
-      chain = chain.then(function () {
-        var slice = file.slice(index * RAW_CHUNK_BYTES, (index + 1) * RAW_CHUNK_BYTES);
-        return blobToBase64(slice).then(function (base64) {
-          return postJson("/api/raw", {
-            uploadId: uploadId, index: index, total: total, base64: base64
-          });
-        }).then(function () {
-          if (onProgress) onProgress(Math.round((index + 1) / total * 100));
-        });
-      });
-    })(index);
+  var nextIndex = 0;
+  var doneBytes = 0;
+  function worker() {
+    if (nextIndex >= total) return Promise.resolve();
+    var index = nextIndex++;
+    var sliceBytes = Math.min(RAW_CHUNK_BYTES, file.size - index * RAW_CHUNK_BYTES);
+    return uploadRawChunk(file, uploadId, index, total, 1).then(function () {
+      doneBytes += sliceBytes;
+      if (onProgress) onProgress(Math.min(100, Math.round(doneBytes / file.size * 100)));
+      return worker();
+    });
   }
-  return chain.then(function () {
+  var workers = [];
+  for (var w = 0; w < Math.min(RAW_PARALLEL, total); w++) workers.push(worker());
+  return Promise.all(workers).then(function () {
     return postJson("/api/finalize", {
       uploadId: uploadId,
       total: total,
@@ -842,7 +865,7 @@ $("saveBtn").addEventListener("click", function () {
     content = savedContent;
     buildEditor();
     msg.textContent = rawJobs.length
-      ? "Saved! Your video dey shrink for background — e go show for the site in a few minutes."
+      ? "Saved! Your video dey shrink for background — e go show for the site in 2-5 minutes."
       : "Saved! Your site go update in 1-2 minutes.";
     btn.disabled = false;
   }).catch(function (err) {
